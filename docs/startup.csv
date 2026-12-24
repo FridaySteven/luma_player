@@ -1,0 +1,193 @@
+platform,round,order,startup,requestedMs,firstReportedMs,controllerFirstFrameMs,routeToTextureMs,routeToReportedMotionMs
+android,1,1,Original,0,0,211,342,597
+android,1,2,Reuse cover,0,0,279,348,353
+android,1,3,Reuse cover + direct position + skip initial cancel,0,0,207,291,581
+android,1,4,Reuse cover + direct position,0,0,205,278,342
+android,2,1,Reuse cover + direct position,3723500,3723500,286,358,612
+android,2,2,Reuse cover + direct position + skip initial cancel,3723500,3723500,318,384,639
+android,2,3,Reuse cover,3723500,3723500,362,422,600
+android,2,4,Original,3723500,3723500,272,340,608
+android,3,1,Reuse cover,0,0,196,282,316
+android,3,2,Reuse cover + direct position,0,0,221,292,351
+android,3,3,Original,0,0,278,325,624
+android,3,4,Reuse cover + direct position + skip initial cancel,0,0,165,232,318
+android,4,1,Reuse cover + direct position + skip initial cancel,3963500,3963500,265,328,330
+android,4,2,Original,3963500,3963500,363,450,640
+android,4,3,Reuse cover + direct position,3963500,3963500,295,394,606
+android,4,4,Reuse cover,3963500,3963500,290,375,631
+android,5,1,Reuse cover + direct position,0,0,206,300,585
+android,5,2,Reuse cover + direct position + skip initial cancel,0,0,163,221,319
+android,5,3,Reuse cover,0,0,201,272,338
+android,5,4,Original,0,0,171,265,330
+android,6,1,Original,4203500,4203500,311,384,594
+android,6,2,Reuse cover,4203500,4203500,283,328,583
+android,6,3,Reuse cover + direct position + skip initial cancel,4203500,4203500,321,368,623
+android,6,4,Reuse cover + direct position,4203500,4203500,299,448,438
+android,7,1,Reuse cover + direct position + skip initial cancel,0,0,178,247,294
+android,7,2,Original,0,0,211,285,343
+android,7,3,Reuse cover + direct position,0,0,191,282,330
+android,7,4,Reuse cover,0,0,198,264,319
+android,8,1,Reuse cover,4443500,4443500,252,305,569
+android,8,2,Reuse cover + direct position,4443500,4443500,408,460,557
+android,8,3,Original,4443500,4443500,290,376,631
+android,8,4,Reuse cover + direct position + skip initial cancel,4443500,4443500,308,387,609
+android,9,1,Original,0,0,313,361,646
+android,9,2,Reuse cover,0,0,190,242,346
+android,9,3,Reuse cover + direct position + skip initial cancel,0,0,181,226,329
+android,9,4,Reuse cover + direct position,0,0,201,232,316
+android,10,1,Reuse cover + direct position,4683500,4683500,289,375,631
+android,10,2,Reuse cover + direct position + skip initial cancel,4683500,4683500,300,357,579
+android,10,3,Reuse cover,4683500,4683500,308,357,582
+android,10,4,Original,4683500,4683500,273,342,597
+android,11,1,Reuse cover,0,0,193,238,315
+android,11,2,Reuse cover + direct position,0,0,164,226,297
+android,11,3,Original,0,0,255,306,330
+android,11,4,Reuse cover + direct position + skip initial cancel,0,0,154,230,293
+android,12,1,Reuse cover + direct position + skip initial cancel,4923500,4923500,270,311,567
+android,12,2,Original,4923500,4923500,279,354,608
+android,12,3,Reuse cover + direct position,4923500,4923500,312,361,589
+android,12,4,Reuse cover,4923500,4923500,381,447,585
+android,13,1,Reuse cover + direct position,0,0,170,224,322
+android,13,2,Reuse cover + direct position + skip initial cancel,0,0,154,239,341
+android,13,3,Reuse cover,0,0,224,275,351
+android,13,4,Original,0,0,305,354,606
+android,14,1,Original,5163500,5163500,394,456,611
+android,14,2,Reuse cover,5163500,5163500,230,293,568
+android,14,3,Reuse cover + direct position + skip initial cancel,5163500,5163500,301,373,629
+android,14,4,Reuse cover + direct position,5163500,5163500,439,486,590
+android,15,1,Reuse cover + direct position + skip initial cancel,0,0,392,492,636
+android,15,2,Original,0,0,245,294,344
+android,15,3,Reuse cover + direct position,0,0,271,331,598
+android,15,4,Reuse cover,0,0,227,346,612
+android,16,1,Reuse cover,5403500,5403500,324,387,596
+android,16,2,Reuse cover + direct position,5403500,5403500,274,325,577
+android,16,3,Original,5403500,5403500,323,395,647
+android,16,4,Reuse cover + direct position + skip initial cancel,5403500,5403500,392,525,649
+android,17,1,Original,0,0,203,284,345
+android,17,2,Reuse cover,0,0,219,357,614
+android,17,3,Reuse cover + direct position + skip initial cancel,0,0,169,211,287
+android,17,4,Reuse cover + direct position,0,0,180,224,292
+android,18,1,Reuse cover + direct position,5643500,5643500,261,311,551
+android,18,2,Reuse cover + direct position + skip initial cancel,5643500,5643500,251,326,578
+android,18,3,Reuse cover,5643500,5643500,274,299,553
+android,18,4,Original,5643500,5643500,290,332,565
+android,19,1,Reuse cover,0,0,153,215,303
+android,19,2,Reuse cover + direct position,0,0,139,210,299
+android,19,3,Original,0,0,266,309,560
+android,19,4,Reuse cover + direct position + skip initial cancel,0,0,188,258,556
+android,20,1,Reuse cover + direct position + skip initial cancel,5883500,5883500,297,335,600
+android,20,2,Original,5883500,5883500,399,443,626
+android,20,3,Reuse cover + direct position,5883500,5883500,259,314,569
+android,20,4,Reuse cover,5883500,5883500,357,400,590
+android,21,1,Reuse cover + direct position,0,0,187,217,306
+android,21,2,Reuse cover + direct position + skip initial cancel,0,0,128,187,312
+android,21,3,Reuse cover,0,0,143,192,310
+android,21,4,Original,0,0,223,273,545
+android,22,1,Original,6123500,6123500,513,577,831
+android,22,2,Reuse cover,6123500,6123500,529,580,560
+android,22,3,Reuse cover + direct position + skip initial cancel,6123500,6123500,333,365,554
+android,22,4,Reuse cover + direct position,6123500,6123500,317,406,554
+android,23,1,Reuse cover + direct position + skip initial cancel,0,0,282,404,645
+android,23,2,Original,0,0,226,269,559
+android,23,3,Reuse cover + direct position,0,0,194,262,339
+android,23,4,Reuse cover,0,0,219,265,322
+android,24,1,Reuse cover,6363500,6363500,251,286,555
+android,24,2,Reuse cover + direct position,6363500,6363500,260,301,542
+android,24,3,Original,6363500,6363500,280,335,588
+android,24,4,Reuse cover + direct position + skip initial cancel,6363500,6363500,237,295,549
+ios,1,1,Original,0,0,74,119,285
+ios,1,2,Reuse cover,0,0,55,103,287
+ios,1,3,Reuse cover + direct position + skip initial cancel,0,0,58,100,289
+ios,1,4,Reuse cover + direct position,0,0,51,88,275
+ios,2,1,Reuse cover + direct position,3723500,3723500,180,217,535
+ios,2,2,Reuse cover + direct position + skip initial cancel,3723500,3723500,171,215,538
+ios,2,3,Reuse cover,3723500,3723500,162,203,542
+ios,2,4,Original,3723500,3723500,176,213,536
+ios,3,1,Reuse cover,0,0,48,79,285
+ios,3,2,Reuse cover + direct position,0,0,57,99,282
+ios,3,3,Original,0,0,47,88,294
+ios,3,4,Reuse cover + direct position + skip initial cancel,0,0,62,103,290
+ios,4,1,Reuse cover + direct position + skip initial cancel,3963500,3963500,149,195,548
+ios,4,2,Original,3963500,3963500,184,217,535
+ios,4,3,Reuse cover + direct position,3963500,3963500,182,220,536
+ios,4,4,Reuse cover,3963500,3963500,158,197,536
+ios,5,1,Reuse cover + direct position,0,0,52,94,282
+ios,5,2,Reuse cover + direct position + skip initial cancel,0,0,52,91,280
+ios,5,3,Reuse cover,0,0,64,100,285
+ios,5,4,Original,0,0,60,99,288
+ios,6,1,Original,4203500,4203500,154,184,520
+ios,6,2,Reuse cover,4203500,4203500,171,207,529
+ios,6,3,Reuse cover + direct position + skip initial cancel,4203500,4203500,155,193,532
+ios,6,4,Reuse cover + direct position,4203500,4203500,155,179,520
+ios,7,1,Reuse cover + direct position + skip initial cancel,0,0,56,77,267
+ios,7,2,Original,0,0,58,83,270
+ios,7,3,Reuse cover + direct position,0,0,47,87,290
+ios,7,4,Reuse cover,0,0,46,87,291
+ios,8,1,Reuse cover,4443500,4443500,214,262,547
+ios,8,2,Reuse cover + direct position,4443500,4443500,162,194,536
+ios,8,3,Original,4443500,4443500,152,183,520
+ios,8,4,Reuse cover + direct position + skip initial cancel,4443500,4443500,161,208,550
+ios,9,1,Original,0,0,46,82,289
+ios,9,2,Reuse cover,0,0,59,97,281
+ios,9,3,Reuse cover + direct position + skip initial cancel,0,0,53,95,283
+ios,9,4,Reuse cover + direct position,0,0,56,81,269
+ios,10,1,Reuse cover + direct position,4683500,4683500,160,194,534
+ios,10,2,Reuse cover + direct position + skip initial cancel,4683500,4683500,170,202,537
+ios,10,3,Reuse cover,4683500,4683500,168,199,536
+ios,10,4,Original,4683500,4683500,155,186,527
+ios,11,1,Reuse cover,0,0,48,81,287
+ios,11,2,Reuse cover + direct position,0,0,46,82,289
+ios,11,3,Original,0,0,61,97,282
+ios,11,4,Reuse cover + direct position + skip initial cancel,0,0,58,79,268
+ios,12,1,Reuse cover + direct position + skip initial cancel,4923500,4923500,156,177,519
+ios,12,2,Original,4923500,4923500,148,179,538
+ios,12,3,Reuse cover + direct position,4923500,4923500,154,183,527
+ios,12,4,Reuse cover,4923500,4923500,161,196,539
+ios,13,1,Reuse cover + direct position,0,0,48,80,288
+ios,13,2,Reuse cover + direct position + skip initial cancel,0,0,59,93,280
+ios,13,3,Reuse cover,0,0,59,80,268
+ios,13,4,Original,0,0,57,87,277
+ios,14,1,Original,5163500,5163500,153,177,519
+ios,14,2,Reuse cover,5163500,5163500,148,179,538
+ios,14,3,Reuse cover + direct position + skip initial cancel,5163500,5163500,146,179,539
+ios,14,4,Reuse cover + direct position,5163500,5163500,147,182,541
+ios,15,1,Reuse cover + direct position + skip initial cancel,0,0,51,79,271
+ios,15,2,Original,0,0,47,79,289
+ios,15,3,Reuse cover + direct position,0,0,58,83,268
+ios,15,4,Reuse cover,0,0,55,81,272
+ios,16,1,Reuse cover,5403500,5403500,151,188,531
+ios,16,2,Reuse cover + direct position,5403500,5403500,170,206,527
+ios,16,3,Original,5403500,5403500,185,217,524
+ios,16,4,Reuse cover + direct position + skip initial cancel,5403500,5403500,171,206,528
+ios,17,1,Original,0,0,59,89,276
+ios,17,2,Reuse cover,0,0,52,84,287
+ios,17,3,Reuse cover + direct position + skip initial cancel,0,0,45,84,293
+ios,17,4,Reuse cover + direct position,0,0,57,81,271
+ios,18,1,Reuse cover + direct position,5643500,5643500,162,199,541
+ios,18,2,Reuse cover + direct position + skip initial cancel,5643500,5643500,149,180,538
+ios,18,3,Reuse cover,5643500,5643500,154,188,532
+ios,18,4,Original,5643500,5643500,149,180,538
+ios,19,1,Reuse cover,0,0,49,81,288
+ios,19,2,Reuse cover + direct position,0,0,48,80,289
+ios,19,3,Original,0,0,53,103,279
+ios,19,4,Reuse cover + direct position + skip initial cancel,0,0,58,91,293
+ios,20,1,Reuse cover + direct position + skip initial cancel,5883500,5883500,158,178,520
+ios,20,2,Original,5883500,5883500,164,196,538
+ios,20,3,Reuse cover + direct position,5883500,5883500,157,185,528
+ios,20,4,Reuse cover,5883500,5883500,157,176,519
+ios,21,1,Reuse cover + direct position,0,0,46,76,287
+ios,21,2,Reuse cover + direct position + skip initial cancel,0,0,60,88,277
+ios,21,3,Reuse cover,0,0,59,86,268
+ios,21,4,Original,0,0,52,94,304
+ios,22,1,Original,6123500,6123500,154,188,530
+ios,22,2,Reuse cover,6123500,6123500,152,180,541
+ios,22,3,Reuse cover + direct position + skip initial cancel,6123500,6123500,171,203,528
+ios,22,4,Reuse cover + direct position,6123500,6123500,155,178,519
+ios,23,1,Reuse cover + direct position + skip initial cancel,0,0,59,96,283
+ios,23,2,Original,0,0,68,105,290
+ios,23,3,Reuse cover + direct position,0,0,61,93,281
+ios,23,4,Reuse cover,0,0,63,106,294
+ios,24,1,Reuse cover,6363500,6363500,157,177,519
+ios,24,2,Reuse cover + direct position,6363500,6363500,155,185,528
+ios,24,3,Original,6363500,6363500,173,207,528
+ios,24,4,Reuse cover + direct position + skip initial cancel,6363500,6363500,153,186,528

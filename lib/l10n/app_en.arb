@@ -1,0 +1,394 @@
+{
+  "@@locale": "en",
+  "mediaImageUnavailable": "Image unavailable",
+  "mediaRetryImage": "Retry image",
+  "mediaEditAvatar": "Change profile photo",
+  "mediaImagePosition": "Image {current} of {total}",
+  "@mediaImagePosition": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaPreviousImage": "Previous image",
+  "mediaNextImage": "Next image",
+  "mediaChooseSource": "Choose a source",
+  "mediaNothingToRecover": "There is no interrupted selection to recover.",
+  "mediaPickerUnavailable": "Media selection is not available in this app or on this platform.",
+  "mediaPermissionDenied": "Access was denied. Allow camera or photo access in your device settings, then try again.",
+  "mediaPickerBusy": "Another selection is already open. Finish it before trying again.",
+  "mediaReadFailed": "We could not read this file or verify its media details. Choose another file.",
+  "mediaPreviewImage": "Preview image",
+  "mediaRemoveFile": "Remove file",
+  "mediaChooseFiles": "Choose files",
+  "mediaReplaceSelection": "Replace selection",
+  "mediaRecoverSelection": "Recover interrupted selection",
+  "mediaTooManyFiles": "Choose no more than {count} files.",
+  "@mediaTooManyFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaInvalidType": "This file type is not allowed. Choose one of the supported formats.",
+  "mediaFileTooLarge": "Each file must be {size} or smaller.",
+  "@mediaFileTooLarge": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaInvalidDimensions": "The image dimensions do not meet this field’s requirements.",
+  "mediaInvalidAspectRatio": "Choose an image with a width-to-height ratio of {ratio}.",
+  "@mediaInvalidAspectRatio": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaVideoTooLong": "Choose a video no longer than {seconds} seconds.",
+  "@mediaVideoTooLong": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaTakePhoto": "Take a photo",
+  "mediaRecordVideo": "Record a video",
+  "mediaGalleryImages": "Choose images from gallery",
+  "mediaGalleryVideos": "Choose videos from gallery",
+  "mediaGalleryMixed": "Choose images and videos",
+  "mediaBrowseFiles": "Browse files",
+  "appSelectionSearch": "Search options",
+  "appSelectionNoResults": "No matching options.",
+  "appSelectionDone": "Done",
+  "appDiscardChangesTitle": "Discard changes?",
+  "appDiscardChangesMessage": "Your unsaved changes will be lost.",
+  "appDiscardChangesConfirm": "Discard changes",
+  "appDiscardChangesKeepEditing": "Keep editing",
+  "appSkeletonLoading": "Loading content",
+  "appCountBadge": "{count, plural, =1{1 item} other{{count} items}}",
+  "@appCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "internetCheckingMessage": "Checking internet connection...",
+  "internetOfflineMessage": "No internet connection. Check your Wi-Fi or mobile data.",
+  "internetReconnectedMessage": "Connection restored.",
+  "forceUpdateTitle": "Update required",
+  "forceUpdateMessage": "This app version is no longer supported. Update now to continue.",
+  "forceUpdateAction": "Update now",
+  "forceUpdateOpenStoreFailed": "We could not open the store link. Please try again.",
+  "appUpdateOptionalTitle": "Update available",
+  "appUpdateOptionalMessage": "A newer version of this app is available. Update to get the latest improvements.",
+  "appUpdateVersionSummary": "Installed {localVersion} · Available {storeVersion}",
+  "@appUpdateVersionSummary": {
+    "placeholders": {
+      "localVersion": {
+        "type": "String"
+      },
+      "storeVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateDontShowAgain": "Don’t show this update again",
+  "appUpdateMaybeLater": "Maybe later",
+  "relativeTimeNow": "now",
+  "relativeTimeMinutes": "{count}m",
+  "@relativeTimeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeHours": "{count}h",
+  "@relativeTimeHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeDays": "{count}d",
+  "@relativeTimeDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeWeeks": "{count}w",
+  "@relativeTimeWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeMonths": "{count}mo",
+  "@relativeTimeMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeYears": "{count}y",
+  "@relativeTimeYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorUnexpectedMessage": "Something went wrong. Please try again.",
+  "errorNetworkConnectionMessage": "No internet connection. Check your Wi-Fi or mobile data and try again.",
+  "errorRequestCancelledMessage": "Request cancelled.",
+  "errorUnexpectedNetworkMessage": "Unable to connect. Please try again.",
+  "errorServerMessage": "Server temporarily unavailable. Please try again.",
+  "errorUnauthorizedMessage": "Your session has expired. Please sign in again.",
+  "errorValidationMessage": "Please check your information and try again.",
+  "appTextFieldShowPassword": "Show password",
+  "appTextFieldHidePassword": "Hide password",
+  "appExitPromptMessage": "Press back again to exit.",
+  "appPullToRefresh": "Pull to refresh",
+  "appReleaseToRefresh": "Release to refresh",
+  "videos": "All videos",
+  "searchVideos": "Search videos",
+  "cancel": "Cancel",
+  "done": "Done",
+  "close": "Close",
+  "back": "Back",
+  "retry": "Try again",
+  "importFiles": "Import from Files",
+  "importTitle": "Add videos",
+  "importHelp": "Choose videos to copy into Luma. Originals stay where they are.",
+  "importing": "Importing videos…",
+  "refreshLibrary": "Refresh library",
+  "sortBy": "Sort by",
+  "orderDate": "Newest first",
+  "orderName": "Title A–Z",
+  "orderLength": "Longest first",
+  "orderWatched": "Last played",
+  "listLayout": "List view",
+  "gridLayout": "Grid view",
+  "newBadge": "NEW",
+  "continueWatching": "Continue watching",
+  "videoOptions": "Video options",
+  "playVideo": "Play video",
+  "playStart": "Play from start",
+  "resetProgress": "Clear watch progress",
+  "videoInfo": "Video details",
+  "removeCopy": "Remove imported copy",
+  "removeMessage": "Only the copy stored in Luma will be removed. The original stays in Files.",
+  "remove": "Remove",
+  "emptyTitle": "No videos yet",
+  "emptyInfo": "Videos saved on this device will appear here. You can also import a video from Files.",
+  "allowTitle": "Your videos, in one place",
+  "allowHelp": "Allow video access to browse your library, or import individual files. Playback stays on your device.",
+  "allow": "Allow access",
+  "openSettings": "Open settings",
+  "limitedAccess": "Only selected videos are visible",
+  "manageAccess": "Manage access",
+  "selectMore": "Select more videos",
+  "noResults": "No videos found",
+  "noResultsHelp": "Try another title or file extension.",
+  "clearSearch": "Clear search",
+  "libraryError": "Couldn’t read the library",
+  "libraryRetry": "Check your video access and refresh.",
+  "failedImport": "Some files couldn’t be imported. Check storage and try again.",
+  "failedHistory": "Couldn’t save or load watch progress.",
+  "failedSettings": "Open device settings to manage video access.",
+  "failedRemove": "The copy changed or is no longer available.",
+  "results": "Results",
+  "duration": "Duration",
+  "resolution": "Resolution",
+  "type": "Format",
+  "location": "Source",
+  "onDevice": "Device library",
+  "inLuma": "Imported copy",
+  "added": "Added",
+  "fileSize": "File size",
+  "unknown": "Unknown",
+  "lastPosition": "Last position",
+  "completed": "Watched",
+  "loadingVideos": "Loading videos…",
+  "clear": "Clear",
+  "play": "Play",
+  "pause": "Pause",
+  "stop": "Stop",
+  "replay": "Replay",
+  "stopped": "Stopped",
+  "next": "Next video",
+  "previous": "Previous video",
+  "mute": "Mute",
+  "unmute": "Unmute",
+  "volume": "Volume",
+  "position": "Playback position",
+  "more": "More controls",
+  "options": "Playback controls",
+  "speed": "Playback speed",
+  "normal": "Normal",
+  "repeat": "Repeat",
+  "playOnce": "Play list once",
+  "repeatOne": "Repeat one",
+  "repeatAll": "Repeat all",
+  "off": "Off",
+  "on": "On",
+  "screenLock": "Lock controls",
+  "screenUnlock": "Unlock controls",
+  "locked": "Controls locked",
+  "unlocked": "Controls unlocked",
+  "lockDirection": "Lock orientation",
+  "autoRotate": "Auto-rotate",
+  "unpin": "Unlock orientation",
+  "landscape": "Landscape",
+  "portrait": "Portrait",
+  "rotateWide": "Rotate to landscape",
+  "rotateTall": "Rotate to portrait",
+  "resetZoom": "Reset zoom",
+  "fit": "Fit to screen",
+  "fill": "Fill screen",
+  "fillVideo": "Fill video frame",
+  "pip": "Picture in picture",
+  "noPip": "Picture in picture is unavailable here",
+  "background": "Background audio",
+  "backgroundHint": "Keep listening when you leave the app or lock the screen. Pausing or changing videos turns this off.",
+  "backgroundOn": "Audio will keep playing in the background",
+  "backgroundOff": "Background audio off",
+  "backgroundUnavailable": "Play a video with sound to enable background audio",
+  "noAudio": "No audio track available",
+  "sleep": "Sleep timer",
+  "sleepHelp": "Pause playback after",
+  "sleepDone": "Sleep timer ended",
+  "sleepStart": "Start timer",
+  "sleepCancel": "Cancel timer",
+  "sleepRemaining": "Pausing in {time}",
+  "@sleepRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "minutes": "{value} min",
+  "@minutes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "customMinutes": "Custom minutes",
+  "minutesRange": "Enter 1 to 720 minutes",
+  "brightness": "Brightness",
+  "mediaVolume": "Media volume",
+  "brightnessUnavailable": "Brightness control unavailable",
+  "volumeUnavailable": "Volume control unavailable on this output",
+  "brightnessGuide": "Swipe up or down on the left for brightness",
+  "volumeGuide": "Swipe up or down on the right for media volume",
+  "abGuide": "Tap A to mark the start, then B to loop. Tap A–B × to clear.",
+  "abMarkA": "Mark start A",
+  "abMarkB": "Mark end B",
+  "abWaitB": "Tap B to loop",
+  "abWaitA": "Seek back and tap A",
+  "abGap": "B must be at least 0.5 s after A",
+  "abCleared": "A–B cleared",
+  "abRepeat": "A–B repeat",
+  "abStart": "Start",
+  "abEnd": "End",
+  "abHelp": "Choose the start and end of the part you want to repeat.",
+  "abOne": "Set start here",
+  "abTwo": "Set end here",
+  "abPlay": "Repeat section",
+  "abRemove": "Clear section",
+  "abActive": "Repeating {range}",
+  "@abActive": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "abAdjust": "Adjust time",
+  "abMinimum": "Select at least half a second",
+  "audioSubtitles": "Audio & subtitles",
+  "audioTrack": "Audio track",
+  "subtitles": "Subtitles",
+  "automatic": "Automatic",
+  "noSubtitles": "No embedded text subtitles",
+  "notSupported": "Unavailable for this video",
+  "gestures": "Gesture guide",
+  "tapGuide": "Tap to show or hide controls",
+  "seekGuide": "Swipe left or right to seek",
+  "doubleGuide": "Double-tap either side to skip 5 seconds",
+  "holdGuide": "Hold either side for 2× speed",
+  "zoomGuide": "Pinch to zoom and drag with two fingers to move",
+  "backFive": "Back 5 seconds",
+  "forwardFive": "Forward 5 seconds",
+  "videoUnavailable": "Can’t play this video",
+  "problemSource": "This file may have moved or access changed. You can try again or choose another video.",
+  "problemCodec": "This device couldn’t decode the video. The original file is unchanged.",
+  "problemStorage": "There isn’t enough free space to prepare this video. Free some storage and try again.",
+  "problemHeat": "The device is too warm to prepare this video. Try again when it cools down.",
+  "problemMemory": "This video needs more memory than is available right now.",
+  "problemDamage": "This file appears damaged or incomplete.",
+  "cloudTitle": "Video stored in iCloud",
+  "cloudBody": "Download this video from Photos to play it on this device.",
+  "cloudPlay": "Download and play",
+  "preparing": "Opening video…",
+  "checkMovie": "Checking video…",
+  "repackMovie": "Repackaging video…",
+  "repairSound": "Preparing compatible audio…",
+  "prepareMovieCopy": "Creating a smaller video…",
+  "unsupportedSound": "Audio format unavailable",
+  "softwareVideo": "Software video fallback",
+  "softwareVideoHint": "If the original cannot play, allow a temporary lower-resolution copy. This can take time and use battery.",
+  "compatibility": "Compatibility copy",
+  "remux": "Repackaged video",
+  "smallCopy": "Lower-resolution copy",
+  "resumed": "Resumed at {time}",
+  "@resumed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "stopHint": "Last position saved",
+  "playlist": "Play queue",
+  "nowPlaying": "Now playing",
+  "selected": "Selected",
+  "playbackSaveWarning": "Couldn’t save playback settings",
+  "saveWarning": "Watch progress could not be saved",
+  "screenOrientation": "Orientation",
+  "controls": "Controls",
+  "fullscreen": "Full screen",
+  "videoScale": "Video size",
+  "changeSpeed": "Change speed",
+  "decrease": "Decrease",
+  "increase": "Increase",
+  "hours": "Hours",
+  "minuteUnits": "Minutes",
+  "secondUnits": "Seconds",
+  "remaining": "Remaining",
+  "pipPlaying": "Playing in Picture in Picture",
+  "pipReturn": "Return to player",
+  "jumpTo": "Go to time",
+  "jump": "Seek",
+  "timeInvalid": "Enter a time within this video",
+  "applyTime": "Set time"
+}

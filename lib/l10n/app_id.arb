@@ -1,0 +1,349 @@
+{
+  "@@locale": "id",
+  "mediaImageUnavailable": "Gambar tidak tersedia",
+  "mediaRetryImage": "Coba muat gambar lagi",
+  "mediaEditAvatar": "Ubah foto profil",
+  "mediaImagePosition": "Gambar {current} dari {total}",
+  "mediaPreviousImage": "Gambar sebelumnya",
+  "mediaNextImage": "Gambar berikutnya",
+  "mediaChooseSource": "Pilih sumber",
+  "mediaNothingToRecover": "Tidak ada pilihan yang terhenti untuk dipulihkan.",
+  "mediaPickerUnavailable": "Pemilihan media tidak tersedia di aplikasi atau platform ini.",
+  "mediaPermissionDenied": "Akses ditolak. Izinkan akses kamera atau foto di pengaturan perangkat, lalu coba lagi.",
+  "mediaPickerBusy": "Pemilihan lain masih terbuka. Selesaikan sebelum mencoba lagi.",
+  "mediaReadFailed": "File tidak dapat dibaca atau detail medianya tidak dapat diperiksa. Pilih file lain.",
+  "mediaPreviewImage": "Pratinjau gambar",
+  "mediaRemoveFile": "Hapus file",
+  "mediaChooseFiles": "Pilih file",
+  "mediaReplaceSelection": "Ganti pilihan",
+  "mediaRecoverSelection": "Pulihkan pilihan yang terhenti",
+  "mediaTooManyFiles": "Pilih maksimal {count} file.",
+  "mediaInvalidType": "Jenis file ini tidak diizinkan. Pilih format yang didukung.",
+  "mediaFileTooLarge": "Ukuran setiap file harus {size} atau lebih kecil.",
+  "mediaInvalidDimensions": "Dimensi gambar tidak memenuhi persyaratan kolom ini.",
+  "mediaInvalidAspectRatio": "Pilih gambar dengan rasio lebar terhadap tinggi {ratio}.",
+  "mediaVideoTooLong": "Pilih video dengan durasi maksimal {seconds} detik.",
+  "mediaTakePhoto": "Ambil foto",
+  "mediaRecordVideo": "Rekam video",
+  "mediaGalleryImages": "Pilih gambar dari galeri",
+  "mediaGalleryVideos": "Pilih video dari galeri",
+  "mediaGalleryMixed": "Pilih gambar dan video",
+  "mediaBrowseFiles": "Jelajahi file",
+  "appSelectionSearch": "Cari pilihan",
+  "appSelectionNoResults": "Tidak ada pilihan yang cocok.",
+  "appSelectionDone": "Selesai",
+  "appDiscardChangesTitle": "Buang perubahan?",
+  "appDiscardChangesMessage": "Perubahan yang belum disimpan akan hilang.",
+  "appDiscardChangesConfirm": "Buang perubahan",
+  "appDiscardChangesKeepEditing": "Lanjutkan mengedit",
+  "appSkeletonLoading": "Memuat konten",
+  "appCountBadge": "{count} item",
+  "internetCheckingMessage": "Memeriksa koneksi internet...",
+  "internetOfflineMessage": "Tidak ada koneksi internet. Periksa Wi-Fi atau data seluler Anda.",
+  "internetReconnectedMessage": "Koneksi pulih.",
+  "forceUpdateTitle": "Pembaruan diperlukan",
+  "forceUpdateMessage": "Versi aplikasi ini tidak lagi didukung. Perbarui sekarang untuk melanjutkan.",
+  "forceUpdateAction": "Perbarui sekarang",
+  "forceUpdateOpenStoreFailed": "Kami tidak dapat membuka tautan toko aplikasi. Silakan coba lagi.",
+  "appUpdateOptionalTitle": "Pembaruan tersedia",
+  "appUpdateOptionalMessage": "Versi aplikasi ini yang lebih baru tersedia. Perbarui untuk mendapatkan penyempurnaan terbaru.",
+  "appUpdateVersionSummary": "Terpasang {localVersion} · Tersedia {storeVersion}",
+  "@appUpdateVersionSummary": {
+    "placeholders": {
+      "localVersion": {
+        "type": "String"
+      },
+      "storeVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateDontShowAgain": "Jangan tampilkan pembaruan ini lagi",
+  "appUpdateMaybeLater": "Nanti saja",
+  "relativeTimeNow": "baru saja",
+  "relativeTimeMinutes": "{count} mnt",
+  "@relativeTimeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeHours": "{count} jam",
+  "@relativeTimeHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeDays": "{count} hari",
+  "@relativeTimeDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeWeeks": "{count} mgg",
+  "@relativeTimeWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeMonths": "{count} bln",
+  "@relativeTimeMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeYears": "{count} thn",
+  "@relativeTimeYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorUnexpectedMessage": "Terjadi kesalahan. Silakan coba lagi.",
+  "errorNetworkConnectionMessage": "Tidak ada koneksi internet. Periksa Wi-Fi atau data seluler Anda dan coba lagi.",
+  "errorRequestCancelledMessage": "Permintaan dibatalkan.",
+  "errorUnexpectedNetworkMessage": "Tidak dapat terhubung. Silakan coba lagi.",
+  "errorServerMessage": "Server sementara tidak tersedia. Silakan coba lagi.",
+  "errorUnauthorizedMessage": "Sesi Anda telah berakhir. Silakan masuk lagi.",
+  "errorValidationMessage": "Periksa kembali informasi Anda dan coba lagi.",
+  "appTextFieldShowPassword": "Tampilkan kata sandi",
+  "appTextFieldHidePassword": "Sembunyikan kata sandi",
+  "appExitPromptMessage": "Tekan kembali sekali lagi untuk keluar.",
+  "appPullToRefresh": "Tarik untuk menyegarkan",
+  "appReleaseToRefresh": "Lepaskan untuk menyegarkan",
+  "videos": "Semua video",
+  "searchVideos": "Cari video",
+  "cancel": "Batal",
+  "done": "Selesai",
+  "close": "Tutup",
+  "back": "Kembali",
+  "retry": "Coba lagi",
+  "importFiles": "Impor dari File",
+  "importTitle": "Tambahkan video",
+  "importHelp": "Pilih video untuk disalin ke Luma. File asli tetap di lokasi semula.",
+  "importing": "Mengimpor video…",
+  "refreshLibrary": "Muat ulang koleksi",
+  "sortBy": "Urutkan menurut",
+  "orderDate": "Terbaru",
+  "orderName": "Judul A–Z",
+  "orderLength": "Terlama",
+  "orderWatched": "Terakhir diputar",
+  "listLayout": "Tampilan daftar",
+  "gridLayout": "Tampilan kisi",
+  "newBadge": "BARU",
+  "continueWatching": "Lanjutkan menonton",
+  "videoOptions": "Opsi video",
+  "playVideo": "Putar video",
+  "playStart": "Dari awal",
+  "resetProgress": "Hapus progres",
+  "videoInfo": "Detail video",
+  "removeCopy": "Hapus salinan yang diimpor",
+  "removeMessage": "Hanya salinan di Luma yang akan dihapus. File asli tetap di File.",
+  "remove": "Hapus",
+  "emptyTitle": "Belum ada video",
+  "emptyInfo": "Video yang disimpan di perangkat ini akan muncul di sini. Anda juga dapat mengimpor video dari File.",
+  "allowTitle": "Semua video Anda di satu tempat",
+  "allowHelp": "Izinkan akses video untuk melihat koleksi atau impor file satu per satu. Pemutaran dilakukan di perangkat Anda.",
+  "allow": "Izinkan akses",
+  "openSettings": "Buka pengaturan",
+  "limitedAccess": "Hanya video terpilih yang terlihat",
+  "manageAccess": "Kelola akses",
+  "selectMore": "Pilih video lain",
+  "noResults": "Video tidak ditemukan",
+  "noResultsHelp": "Coba judul atau ekstensi file lain.",
+  "clearSearch": "Hapus pencarian",
+  "libraryError": "Koleksi tidak dapat dibaca",
+  "libraryRetry": "Periksa akses video dan muat ulang.",
+  "failedImport": "Gagal mengimpor beberapa file. Periksa penyimpanan dan coba lagi.",
+  "failedHistory": "Gagal menyimpan atau memuat progres.",
+  "failedSettings": "Buka pengaturan perangkat untuk mengelola akses video.",
+  "failedRemove": "Salinan berubah atau tidak tersedia lagi.",
+  "results": "Hasil",
+  "duration": "Durasi",
+  "resolution": "Resolusi",
+  "type": "Format",
+  "location": "Sumber",
+  "onDevice": "Koleksi perangkat",
+  "inLuma": "Salinan yang diimpor",
+  "added": "Ditambahkan",
+  "fileSize": "Ukuran file",
+  "unknown": "Tidak diketahui",
+  "lastPosition": "Posisi terakhir",
+  "completed": "Selesai ditonton",
+  "loadingVideos": "Memuat video…",
+  "clear": "Hapus",
+  "play": "Putar",
+  "pause": "Jeda",
+  "stop": "Berhenti",
+  "replay": "Putar ulang",
+  "stopped": "Dihentikan",
+  "next": "Video berikutnya",
+  "previous": "Video sebelumnya",
+  "mute": "Bisukan",
+  "unmute": "Aktifkan suara",
+  "volume": "Volume",
+  "position": "Posisi pemutaran",
+  "more": "Kontrol lainnya",
+  "options": "Kontrol pemutaran",
+  "speed": "Kecepatan putar",
+  "normal": "Normal",
+  "repeat": "Ulangi",
+  "playOnce": "Putar daftar sekali",
+  "repeatOne": "Ulangi satu video",
+  "repeatAll": "Ulangi semua",
+  "off": "Nonaktif",
+  "on": "Aktif",
+  "screenLock": "Kunci kontrol",
+  "screenUnlock": "Buka kunci kontrol",
+  "locked": "Kontrol dikunci",
+  "unlocked": "Kontrol aktif",
+  "lockDirection": "Kunci orientasi",
+  "autoRotate": "Putar otomatis",
+  "unpin": "Buka kunci orientasi",
+  "landscape": "Lanskap",
+  "portrait": "Potret",
+  "rotateWide": "Putar ke lanskap",
+  "rotateTall": "Putar ke potret",
+  "resetZoom": "Atur ulang zoom",
+  "fit": "Sesuaikan layar",
+  "fill": "Penuhi layar",
+  "fillVideo": "Penuhi bingkai video",
+  "pip": "Gambar dalam gambar",
+  "noPip": "Gambar dalam gambar tidak tersedia",
+  "background": "Audio latar belakang",
+  "backgroundHint": "Terus dengarkan saat keluar atau mengunci layar. Jeda atau ganti video untuk menonaktifkannya.",
+  "backgroundOn": "Audio akan terus diputar di latar belakang",
+  "backgroundOff": "Audio latar belakang nonaktif",
+  "backgroundUnavailable": "Putar video dengan suara untuk mengaktifkan audio latar belakang",
+  "noAudio": "Tidak ada trek audio",
+  "sleep": "Pewaktu tidur",
+  "sleepHelp": "Jeda pemutaran setelah",
+  "sleepDone": "Waktu tidur habis",
+  "sleepStart": "Mulai pewaktu",
+  "sleepCancel": "Batalkan pewaktu",
+  "sleepRemaining": "Jeda dalam {time}",
+  "@sleepRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "minutes": "{value} mnt",
+  "@minutes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "customMinutes": "Menit khusus",
+  "minutesRange": "Masukkan 1 hingga 720 menit",
+  "brightness": "Kecerahan",
+  "mediaVolume": "Volume media",
+  "brightnessUnavailable": "Kecerahan tidak dapat diatur",
+  "volumeUnavailable": "Volume tidak dapat diatur pada keluaran ini",
+  "brightnessGuide": "Geser naik atau turun di kiri untuk mengatur kecerahan",
+  "volumeGuide": "Geser naik atau turun di kanan untuk mengatur volume media",
+  "abGuide": "Ketuk A untuk menandai awal, lalu B untuk mengulang. Ketuk A–B × untuk menghapus.",
+  "abMarkA": "Tandai awal A",
+  "abMarkB": "Tandai akhir B",
+  "abWaitB": "Ketuk B untuk mengulang",
+  "abWaitA": "Mundur lalu ketuk A",
+  "abGap": "B harus setidaknya 0,5 detik setelah A",
+  "abCleared": "A–B dihapus",
+  "abRepeat": "Ulangi A–B",
+  "abStart": "Awal",
+  "abEnd": "Akhir",
+  "abHelp": "Pilih awal dan akhir bagian yang ingin diulang.",
+  "abOne": "Tetapkan awal di sini",
+  "abTwo": "Tetapkan akhir di sini",
+  "abPlay": "Ulangi bagian",
+  "abRemove": "Hapus bagian",
+  "abActive": "Mengulangi {range}",
+  "@abActive": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "abAdjust": "Sesuaikan waktu",
+  "abMinimum": "Pilih setidaknya setengah detik",
+  "audioSubtitles": "Audio & takarir",
+  "audioTrack": "Trek audio",
+  "subtitles": "Takarir",
+  "automatic": "Otomatis",
+  "noSubtitles": "Tidak ada takarir teks bawaan",
+  "notSupported": "Tidak tersedia untuk video ini",
+  "gestures": "Panduan gerakan",
+  "tapGuide": "Ketuk untuk menampilkan atau menyembunyikan kontrol",
+  "seekGuide": "Geser kiri atau kanan untuk mencari",
+  "doubleGuide": "Ketuk dua kali di sisi layar untuk melompat 5 detik",
+  "holdGuide": "Tahan salah satu sisi untuk kecepatan 2×",
+  "zoomGuide": "Cubit untuk zoom dan geser dua jari untuk berpindah",
+  "backFive": "Mundur 5 detik",
+  "forwardFive": "Maju 5 detik",
+  "videoUnavailable": "Video tidak dapat diputar",
+  "problemSource": "File mungkin dipindahkan atau akses berubah. Coba lagi atau pilih video lain.",
+  "problemCodec": "Perangkat tidak dapat mendekode video. File asli tidak berubah.",
+  "problemStorage": "Ruang kosong tidak cukup untuk menyiapkan video ini. Kosongkan penyimpanan dan coba lagi.",
+  "problemHeat": "Perangkat terlalu panas untuk menyiapkan video ini. Coba lagi setelah dingin.",
+  "problemMemory": "Memori saat ini tidak cukup untuk video ini.",
+  "problemDamage": "File ini rusak atau tidak lengkap.",
+  "cloudTitle": "Video disimpan di iCloud",
+  "cloudBody": "Unduh video dari Foto untuk diputar di perangkat ini.",
+  "cloudPlay": "Unduh dan putar",
+  "preparing": "Membuka video…",
+  "checkMovie": "Memeriksa video…",
+  "repackMovie": "Mengemas ulang video…",
+  "repairSound": "Menyiapkan audio yang kompatibel…",
+  "prepareMovieCopy": "Membuat video lebih kecil…",
+  "unsupportedSound": "Format audio tidak tersedia",
+  "softwareVideo": "Konversi video cadangan",
+  "softwareVideoHint": "Jika video asli tidak dapat diputar, izinkan salinan sementara beresolusi lebih rendah. Proses ini memerlukan waktu dan daya baterai.",
+  "compatibility": "Salinan kompatibel",
+  "remux": "Video dikemas ulang",
+  "smallCopy": "Salinan resolusi rendah",
+  "resumed": "Dilanjutkan pada {time}",
+  "@resumed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "stopHint": "Posisi terakhir disimpan",
+  "playlist": "Antrean putar",
+  "nowPlaying": "Sedang diputar",
+  "selected": "Dipilih",
+  "playbackSaveWarning": "Pengaturan pemutaran tidak dapat disimpan",
+  "saveWarning": "Progres tidak dapat disimpan",
+  "screenOrientation": "Orientasi",
+  "controls": "Kontrol",
+  "fullscreen": "Layar penuh",
+  "videoScale": "Ukuran video",
+  "changeSpeed": "Ubah kecepatan",
+  "decrease": "Kurangi",
+  "increase": "Tambah",
+  "hours": "Jam",
+  "minuteUnits": "Menit",
+  "secondUnits": "Detik",
+  "remaining": "Tersisa",
+  "pipPlaying": "Diputar dalam Gambar dalam Gambar",
+  "pipReturn": "Kembali ke pemutar",
+  "jumpTo": "Lompat ke waktu",
+  "jump": "Lompat",
+  "timeInvalid": "Masukkan waktu dalam durasi video",
+  "applyTime": "Tetapkan waktu"
+}

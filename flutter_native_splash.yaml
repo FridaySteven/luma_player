@@ -1,0 +1,8 @@
+# The Android launch themes are versioned resources. Their density variants
+# are rendered directly by tool/render_mark_test.dart from the same mark.
+flutter_native_splash:
+  color: "#0C0E12"
+  image: assets/branding/splash.png
+  android: false
+  ios: true
+  web: false

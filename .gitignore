@@ -1,0 +1,95 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Reusable base exclusions
+# Dart and Flutter generated files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+.fvm/
+*.iml
+.idea/
+.vscode/
+.codegraph/
+work/
+android/.kotlin/
+.DS_Store
+Thumbs.db
+
+# Machine and private configuration
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+.env
+.env.*
+config/*.local.json
+tool/*.local.json
+new_project.json
+.confidential/
+*.p12
+*.p8
+*.pem
+*.key
+*.pfx
+*.mobileprovision
+**/google-services.json
+**/GoogleService-Info.plist
+**/service-account*.json
+**/*firebase-adminsdk*.json
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/ephemeral/
+ios/Pods/
+ios/.symlinks/
+
+# Publish only the selected signed Android release.
+*.apk
+*.aab
+*.ipa
+!/releases/Luma-1.0.3-release.apk

@@ -1,0 +1,349 @@
+{
+  "@@locale": "zh",
+  "mediaImageUnavailable": "图片不可用",
+  "mediaRetryImage": "重新加载图片",
+  "mediaEditAvatar": "更换头像",
+  "mediaImagePosition": "第 {current} 张，共 {total} 张",
+  "mediaPreviousImage": "上一张图片",
+  "mediaNextImage": "下一张图片",
+  "mediaChooseSource": "选择来源",
+  "mediaNothingToRecover": "没有可恢复的中断选择。",
+  "mediaPickerUnavailable": "此应用或平台不支持媒体选择。",
+  "mediaPermissionDenied": "访问被拒绝。请在设备设置中允许使用相机或照片，然后重试。",
+  "mediaPickerBusy": "另一个选择窗口已打开。请先完成后再试。",
+  "mediaReadFailed": "无法读取此文件或验证媒体信息。请选择其他文件。",
+  "mediaPreviewImage": "预览图片",
+  "mediaRemoveFile": "移除文件",
+  "mediaChooseFiles": "选择文件",
+  "mediaReplaceSelection": "替换所选文件",
+  "mediaRecoverSelection": "恢复中断的选择",
+  "mediaTooManyFiles": "最多选择 {count} 个文件。",
+  "mediaInvalidType": "不支持此文件类型。请选择支持的格式。",
+  "mediaFileTooLarge": "每个文件不得超过 {size}。",
+  "mediaInvalidDimensions": "图片尺寸不符合此字段的要求。",
+  "mediaInvalidAspectRatio": "请选择宽高比为 {ratio} 的图片。",
+  "mediaVideoTooLong": "请选择时长不超过 {seconds} 秒的视频。",
+  "mediaTakePhoto": "拍照",
+  "mediaRecordVideo": "录制视频",
+  "mediaGalleryImages": "从相册选择图片",
+  "mediaGalleryVideos": "从相册选择视频",
+  "mediaGalleryMixed": "选择图片和视频",
+  "mediaBrowseFiles": "浏览文件",
+  "appSelectionSearch": "搜索选项",
+  "appSelectionNoResults": "没有匹配的选项。",
+  "appSelectionDone": "完成",
+  "appDiscardChangesTitle": "放弃更改？",
+  "appDiscardChangesMessage": "未保存的更改将丢失。",
+  "appDiscardChangesConfirm": "放弃更改",
+  "appDiscardChangesKeepEditing": "继续编辑",
+  "appSkeletonLoading": "正在加载内容",
+  "appCountBadge": "{count} 项",
+  "internetCheckingMessage": "正在检查网络连接...",
+  "internetOfflineMessage": "无网络连接，请检查 Wi-Fi 或移动数据。",
+  "internetReconnectedMessage": "连接已恢复。",
+  "forceUpdateTitle": "需要更新",
+  "forceUpdateMessage": "当前应用版本已不再支持，请立即更新以继续使用。",
+  "forceUpdateAction": "立即更新",
+  "forceUpdateOpenStoreFailed": "无法打开应用商店链接。请重试。",
+  "appUpdateOptionalTitle": "有可用更新",
+  "appUpdateOptionalMessage": "此应用有新版本可用。立即更新以获取最新改进。",
+  "appUpdateVersionSummary": "当前 {localVersion} · 最新 {storeVersion}",
+  "@appUpdateVersionSummary": {
+    "placeholders": {
+      "localVersion": {
+        "type": "String"
+      },
+      "storeVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateDontShowAgain": "不再显示此更新",
+  "appUpdateMaybeLater": "稍后再说",
+  "relativeTimeNow": "刚刚",
+  "relativeTimeMinutes": "{count}分钟",
+  "@relativeTimeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeHours": "{count}小时",
+  "@relativeTimeHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeDays": "{count}天",
+  "@relativeTimeDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeWeeks": "{count}周",
+  "@relativeTimeWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeMonths": "{count}个月",
+  "@relativeTimeMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeTimeYears": "{count}年",
+  "@relativeTimeYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorUnexpectedMessage": "出了点问题，请重试。",
+  "errorNetworkConnectionMessage": "无网络连接。请检查 Wi-Fi 或移动数据后重试。",
+  "errorRequestCancelledMessage": "请求已取消。",
+  "errorUnexpectedNetworkMessage": "无法连接，请重试。",
+  "errorServerMessage": "服务器暂时不可用，请重试。",
+  "errorUnauthorizedMessage": "会话已过期，请重新登录。",
+  "errorValidationMessage": "请检查您的信息后重试。",
+  "appTextFieldShowPassword": "显示密码",
+  "appTextFieldHidePassword": "隐藏密码",
+  "appExitPromptMessage": "再次按返回键退出。",
+  "appPullToRefresh": "下拉刷新",
+  "appReleaseToRefresh": "松开刷新",
+  "videos": "全部视频",
+  "searchVideos": "搜索视频",
+  "cancel": "取消",
+  "done": "完成",
+  "close": "关闭",
+  "back": "返回",
+  "retry": "重试",
+  "importFiles": "从文件导入",
+  "importTitle": "添加视频",
+  "importHelp": "将所选视频复制到 Luma，原文件会保留在原处。",
+  "importing": "正在导入视频…",
+  "refreshLibrary": "刷新视频库",
+  "sortBy": "排序方式",
+  "orderDate": "最新添加",
+  "orderName": "标题 A–Z",
+  "orderLength": "时长最长",
+  "orderWatched": "最近播放",
+  "listLayout": "列表视图",
+  "gridLayout": "网格视图",
+  "newBadge": "新",
+  "continueWatching": "继续观看",
+  "videoOptions": "视频选项",
+  "playVideo": "播放视频",
+  "playStart": "从头播放",
+  "resetProgress": "清除播放进度",
+  "videoInfo": "视频详情",
+  "removeCopy": "移除导入的副本",
+  "removeMessage": "只会移除 Luma 中的副本，原文件不受影响。",
+  "remove": "移除",
+  "emptyTitle": "暂无视频",
+  "emptyInfo": "设备上的视频会显示在这里，也可以从文件导入视频。",
+  "allowTitle": "集中查看你的视频",
+  "allowHelp": "允许访问视频以浏览视频库，或单独导入文件。仅在此设备上播放。",
+  "allow": "允许访问",
+  "openSettings": "打开设置",
+  "limitedAccess": "仅显示所选视频",
+  "manageAccess": "管理访问权限",
+  "selectMore": "选择更多视频",
+  "noResults": "未找到视频",
+  "noResultsHelp": "尝试其他标题或文件扩展名。",
+  "clearSearch": "清除搜索",
+  "libraryError": "无法读取视频库",
+  "libraryRetry": "请检查视频权限后刷新。",
+  "failedImport": "部分视频导入失败，请检查存储空间后重试。",
+  "failedHistory": "无法保存或加载播放进度。",
+  "failedSettings": "请在设备设置中管理视频访问权限。",
+  "failedRemove": "副本已更改或不可用。",
+  "results": "搜索结果",
+  "duration": "时长",
+  "resolution": "分辨率",
+  "type": "格式",
+  "location": "来源",
+  "onDevice": "设备视频库",
+  "inLuma": "导入的副本",
+  "added": "添加日期",
+  "fileSize": "文件大小",
+  "unknown": "未知",
+  "lastPosition": "上次播放位置",
+  "completed": "已看完",
+  "loadingVideos": "正在载入视频…",
+  "clear": "清除",
+  "play": "播放",
+  "pause": "暂停",
+  "stop": "停止",
+  "replay": "重新播放",
+  "stopped": "已停止",
+  "next": "下一个视频",
+  "previous": "上一个视频",
+  "mute": "静音",
+  "unmute": "取消静音",
+  "volume": "音量",
+  "position": "播放位置",
+  "more": "更多控制",
+  "options": "播放控制",
+  "speed": "播放速度",
+  "normal": "正常",
+  "repeat": "循环播放",
+  "playOnce": "顺序播放",
+  "repeatOne": "单个循环",
+  "repeatAll": "列表循环",
+  "off": "关闭",
+  "on": "开启",
+  "screenLock": "锁定控制",
+  "screenUnlock": "解锁控制",
+  "locked": "已锁定控制",
+  "unlocked": "控制已解锁",
+  "lockDirection": "锁定方向",
+  "autoRotate": "自动旋转",
+  "unpin": "解锁方向",
+  "landscape": "横屏",
+  "portrait": "竖屏",
+  "rotateWide": "切换到横屏",
+  "rotateTall": "切换到竖屏",
+  "resetZoom": "重置缩放",
+  "fit": "适应屏幕",
+  "fill": "填满屏幕",
+  "fillVideo": "铺满画面",
+  "pip": "画中画",
+  "noPip": "当前无法使用画中画",
+  "background": "后台音频",
+  "backgroundHint": "切换应用或锁屏后继续播放音频。暂停或切换视频后关闭。",
+  "backgroundOn": "将在后台继续播放音频",
+  "backgroundOff": "后台音频已关闭",
+  "backgroundUnavailable": "播放有声音的视频后可启用后台音频",
+  "noAudio": "没有可用的音轨",
+  "sleep": "睡眠定时",
+  "sleepHelp": "以下时间后暂停",
+  "sleepDone": "定时已结束",
+  "sleepStart": "开始计时",
+  "sleepCancel": "取消定时",
+  "sleepRemaining": "{time} 后暂停",
+  "@sleepRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "minutes": "{value} 分钟",
+  "@minutes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "customMinutes": "自定义分钟",
+  "minutesRange": "输入 1 到 720 分钟",
+  "brightness": "亮度",
+  "mediaVolume": "媒体音量",
+  "brightnessUnavailable": "无法调节亮度",
+  "volumeUnavailable": "当前音频输出不支持调节音量",
+  "brightnessGuide": "在左侧上下滑动调节亮度",
+  "volumeGuide": "在右侧上下滑动调节媒体音量",
+  "abGuide": "轻点 A 标记起点，再点 B 开始循环。点 A–B × 取消。",
+  "abMarkA": "标记起点 A",
+  "abMarkB": "标记终点 B",
+  "abWaitB": "点 B 开始循环",
+  "abWaitA": "向前拖动后点 A",
+  "abGap": "B 需在 A 之后至少 0.5 秒",
+  "abCleared": "已取消 A–B",
+  "abRepeat": "A–B 循环",
+  "abStart": "开始",
+  "abEnd": "结束",
+  "abHelp": "选择要循环播放的起点和终点。",
+  "abOne": "设为起点",
+  "abTwo": "设为终点",
+  "abPlay": "循环片段",
+  "abRemove": "清除片段",
+  "abActive": "循环播放 {range}",
+  "@abActive": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "abAdjust": "调整时间",
+  "abMinimum": "请选择至少半秒",
+  "audioSubtitles": "音频和字幕",
+  "audioTrack": "音轨",
+  "subtitles": "字幕",
+  "automatic": "自动",
+  "noSubtitles": "没有内嵌文字字幕",
+  "notSupported": "该视频无法使用此功能",
+  "gestures": "手势说明",
+  "tapGuide": "轻触显示或隐藏控制",
+  "seekGuide": "左右滑动调整进度",
+  "doubleGuide": "双击左右两侧快退或快进 5 秒",
+  "holdGuide": "长按屏幕任一侧以 2 倍速播放",
+  "zoomGuide": "双指捏合缩放，双指拖动画面",
+  "backFive": "快退 5 秒",
+  "forwardFive": "快进 5 秒",
+  "videoUnavailable": "无法播放视频",
+  "problemSource": "文件可能已移动或权限已更改。请重试或选择其他视频。",
+  "problemCodec": "设备无法解码此视频，原始文件未更改。",
+  "problemStorage": "空间不足，无法准备此视频。请先腾出存储空间，然后重试。",
+  "problemHeat": "设备温度过高，无法准备此视频。请等待设备降温后重试。",
+  "problemMemory": "当前可用内存不足。",
+  "problemDamage": "文件可能已损坏或不完整。",
+  "cloudTitle": "视频存储在 iCloud 中",
+  "cloudBody": "从照片下载视频后即可在本设备上播放。",
+  "cloudPlay": "下载并播放",
+  "preparing": "正在打开视频…",
+  "checkMovie": "正在检查视频…",
+  "repackMovie": "正在重新封装视频…",
+  "repairSound": "正在转换音频…",
+  "prepareMovieCopy": "正在创建低分辨率副本…",
+  "unsupportedSound": "不支持此音频格式",
+  "softwareVideo": "软件解码备用方案",
+  "softwareVideoHint": "原视频无法播放时，允许创建临时低分辨率副本。这可能需要一些时间并消耗电量。",
+  "compatibility": "兼容副本",
+  "remux": "已重新封装",
+  "smallCopy": "低分辨率副本",
+  "resumed": "从 {time} 继续播放",
+  "@resumed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "stopHint": "已保存上次播放位置",
+  "playlist": "播放队列",
+  "nowPlaying": "正在播放",
+  "selected": "已选择",
+  "playbackSaveWarning": "无法保存播放设置",
+  "saveWarning": "无法保存进度",
+  "screenOrientation": "方向",
+  "controls": "控制",
+  "fullscreen": "全屏",
+  "videoScale": "视频尺寸",
+  "changeSpeed": "调整速度",
+  "decrease": "减少",
+  "increase": "增加",
+  "hours": "小时",
+  "minuteUnits": "分钟",
+  "secondUnits": "秒",
+  "remaining": "剩余",
+  "pipPlaying": "正在使用画中画播放",
+  "pipReturn": "返回播放器",
+  "jumpTo": "跳转至",
+  "jump": "跳转",
+  "timeInvalid": "请输入视频时长范围内的时间",
+  "applyTime": "设置时间"
+}
