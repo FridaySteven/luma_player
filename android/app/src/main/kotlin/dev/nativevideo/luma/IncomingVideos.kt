@@ -20,8 +20,10 @@ internal class IncomingVideos(private val resolver: ContentResolver) {
         if (uri.scheme != ContentResolver.SCHEME_CONTENT || uri.authority.isNullOrEmpty() ||
             intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION == 0) return false
         val type = intent.type?.lowercase() ?: return false
-        if (!type.startsWith("video/") && type != "application/x-matroska" &&
-            type != "application/mp4") return false
+        if (!type.startsWith("video/") && type !in setOf(
+                "application/x-matroska", "application/mp4", "application/mxf",
+                "application/vnd.rn-realmedia", "application/vnd.rn-realmedia-vbr"
+            )) return false
         val id = UUID.nameUUIDFromBytes(uri.toString().toByteArray(Charsets.UTF_8))
         current = Entry(uri, "view:$id")
         pending = true

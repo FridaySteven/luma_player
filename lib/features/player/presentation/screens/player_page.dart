@@ -472,6 +472,8 @@ final class _PlayerPageState extends State<PlayerPage> {
     }
     if (!player.frame.usedAlternative) return null;
     final s = context.strings;
+    if (feed.isStreamingSoftware) return s.reducedPlayback;
+    if (feed.isStreamingAudio) return s.compatibleAudio;
     if (feed.isStreamingMovie) return s.remux;
     final path = _currentSource;
     final copy = path == null ? null : _compatibility.peek(path);

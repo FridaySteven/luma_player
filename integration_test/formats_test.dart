@@ -134,23 +134,28 @@ void main() {
             File.fromUri(copy).existsSync()) {
           playedCopies.add(id);
         }
-        final streaming =
-            p.feed.isStreamingMovie && adapter.activeMovie != null;
+        final streaming = p.feed.isStreamingMovie;
         if (streaming) {
           expect(copy, isNull);
-          expect(adapter.activeMovie!.bytesServed, greaterThan(0));
+          final index = adapter.activeMovie;
+          if (index != null) expect(index.bytesServed, greaterThan(0));
+          if (p.feed.isStreamingSoftware || p.feed.isStreamingAudio) {
+            expect(adapter.softwareWindows, greaterThan(0));
+          }
           playedCopies.add(id);
         }
         final mode = p.failed
             ? 'rejected'
             : !frame.usedAlternative
             ? 'original'
-            : streaming || copy != null && adapter.isRemuxed(copy)
+            : streaming && !p.feed.isStreamingSoftware ||
+                  copy != null && adapter.isRemuxed(copy)
             ? 'remux'
             : 'encode';
         final row = <String, Object?>{
           'file': video.name.substring(prefix.length),
           'outcome': mode,
+          'onDemand': streaming,
           'failure': frame.failure?.name ?? p.problem?.name ?? '',
           'outputWidth': frame.width,
           'outputHeight': frame.height,

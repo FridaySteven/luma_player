@@ -1531,8 +1531,20 @@ abstract class AppLocalizations {
   /// No description provided for @softwareVideoHint.
   ///
   /// In en, this message translates to:
-  /// **'If the original cannot play, allow a temporary lower-resolution copy. This can take time and use battery.'**
+  /// **'If the original cannot play, allow lower-resolution playback. Some videos may need a temporary copy. This can use more battery.'**
   String get softwareVideoHint;
+
+  /// No description provided for @reducedPlayback.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower resolution'**
+  String get reducedPlayback;
+
+  /// No description provided for @compatibleAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatible audio'**
+  String get compatibleAudio;
 
   /// No description provided for @compatibility.
   ///

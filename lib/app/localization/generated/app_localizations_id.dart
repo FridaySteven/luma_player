@@ -790,7 +790,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get softwareVideoHint =>
-      'Jika video asli tidak dapat diputar, izinkan salinan sementara beresolusi lebih rendah. Proses ini memerlukan waktu dan daya baterai.';
+      'Jika video asli tidak dapat diputar, izinkan pemutaran dengan resolusi lebih rendah. Beberapa video memerlukan salinan sementara. Ini dapat menggunakan lebih banyak daya baterai.';
+
+  @override
+  String get reducedPlayback => 'Resolusi rendah';
+
+  @override
+  String get compatibleAudio => 'Audio kompatibel';
 
   @override
   String get compatibility => 'Salinan kompatibel';

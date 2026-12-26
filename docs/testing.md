@@ -118,7 +118,7 @@ python3 -B tool/check_movie_audio.py "$TARGET"
 python3 -B tool/check_movie_audio.py "$TARGET" --disable-encode
 ```
 
-Use the [plugin fixture instructions](https://github.com/FridaySteven/flutter_native_video_player/blob/2900caaf36263577ae7cabc24b05aaefcdd4c77b/example/README.md#generate-synthetic-media) to generate the 80-file bench set. Use only the generated files. Keep the footage in the plugin's ignored build directory.
+Use the [plugin fixture instructions](https://github.com/FridaySteven/flutter_native_video_player/blob/5d5766fe6a3df5472b218f8e00d85cf510c7c70c/example/README.md#generate-synthetic-media) to generate the 80-file bench set. Use only the generated files. Keep the footage in the plugin's ignored build directory.
 
 ```sh
 (cd ../flutter_native_video_player && python3 -B tool/generate_fixtures.py --matrix)

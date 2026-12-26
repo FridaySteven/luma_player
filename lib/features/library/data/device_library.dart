@@ -224,7 +224,14 @@ final class DeviceLibrary implements IncomingVideoSource {
           'org.webmproject.webm',
           'public.avi',
         ],
-        mimeTypes: ['video/*', 'application/x-matroska', 'application/mp4'],
+        mimeTypes: [
+          'video/*',
+          'application/x-matroska',
+          'application/mp4',
+          'application/mxf',
+          'application/vnd.rn-realmedia',
+          'application/vnd.rn-realmedia-vbr',
+        ],
       ),
     ],
   );

@@ -2,7 +2,13 @@
 
 [Open the screen gallery and filterable results](index.html) · [Movie measurements](movie-playback.csv) · [Earlier feed measurements](playback.csv) · [Repeat the checks](testing.md)
 
-All device checks used local debug builds on named Android emulators or iOS simulators. No physical device, distribution signing, publishing or user video library was involved.
+## Android 1.0.4
+
+The signed [Luma 1.0.4 APK](../releases/Luma-1.0.4-release.apk) uses version code 5. It passed APK signature v2 and v3 verification, 16 KiB alignment checks and an in-place upgrade from 1.0.3 on an API 36 Android emulator. The upgrade retained the app identity and video permission. The [checksum](../releases/Luma-1.0.4-release.apk.sha256) identifies the exact file.
+
+Release checks covered 4K60 Matroska playback and seeking, a 4K transport stream, WMV on-demand conversion, a mislabeled MP4 and a padded H.264 picture with edge markers. The player package documents its separate [Android and iOS checks](https://github.com/FridaySteven/flutter_native_video_player/blob/5d5766fe6a3df5472b218f8e00d85cf510c7c70c/docs/local-movies.md) and [80-file results](https://github.com/FridaySteven/flutter_native_video_player/blob/5d5766fe6a3df5472b218f8e00d85cf510c7c70c/docs/local-movies.csv). Devices and decoder capabilities vary. These checks used virtual devices.
+
+The earlier measurements below used local debug builds on named Android emulators and iOS simulators.
 
 ## HEVC Matroska movie
 

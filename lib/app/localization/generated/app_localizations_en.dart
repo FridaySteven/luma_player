@@ -794,7 +794,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get softwareVideoHint =>
-      'If the original cannot play, allow a temporary lower-resolution copy. This can take time and use battery.';
+      'If the original cannot play, allow lower-resolution playback. Some videos may need a temporary copy. This can use more battery.';
+
+  @override
+  String get reducedPlayback => 'Lower resolution';
+
+  @override
+  String get compatibleAudio => 'Compatible audio';
 
   @override
   String get compatibility => 'Compatibility copy';

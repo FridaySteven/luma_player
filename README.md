@@ -6,9 +6,9 @@ Luma is a local video player for Android and iOS. Open the app to browse your li
 
 ## Download for Android
 
-[**Download Luma 1.0.3 APK**](https://github.com/FridaySteven/luma_player/releases/download/v1.0.3/Luma-1.0.3-release.apk) · [Release notes](https://github.com/FridaySteven/luma_player/releases/tag/v1.0.3) · [SHA-256](releases/Luma-1.0.3-release.apk.sha256)
+[**Download Luma 1.0.4 APK**](https://github.com/FridaySteven/luma_player/releases/download/v1.0.4/Luma-1.0.4-release.apk) · [Release notes](https://github.com/FridaySteven/luma_player/releases/tag/v1.0.4) · [SHA-256](releases/Luma-1.0.4-release.apk.sha256)
 
-The signed APK supports Android 7.0 (API 24) and later on ARM64, ARMv7 and x86-64. The same [APK](releases/Luma-1.0.3-release.apk) is checked into this repository. It uses the original HEVC picture and decodes AC-3 audio on demand for [compatible MKV files](docs/verification.md#on-demand-playback).
+The signed APK supports Android 7.0 (API 24) and later on ARM64, ARMv7 and x86-64. The same [APK](releases/Luma-1.0.4-release.apk) is checked into this repository. Install it over 1.0.3 to keep your library settings and watch history. See [what changed and how the APK was tested](docs/verification.md#android-104).
 
 <img src="docs/screens/android-list.png" alt="Luma video library on Android" width="235"> <img src="docs/screens/iphone-grid.png" alt="Luma video grid on iPhone" width="235"> <img src="docs/screens/iphone-player.png" alt="Video player controls on iPhone" width="235">
 
@@ -58,11 +58,11 @@ The timeline and A–B controls use the media clock. Actual seek precision depen
 
 Keep the two sibling folders `luma_player` and `flutter_native_video_player` together. The app resolves the core plugin and its optional local compatibility adapter by relative path. Use FVM with Flutter **3.44.9**, Java 17 for Android and Xcode with Swift Package Manager for the iOS simulator. The Android minimum is API 24 and the iOS minimum is 15.0.
 
-Clone both repositories into the same parent directory. The commands below select the [player revision used by Luma 1.0.3](https://github.com/FridaySteven/flutter_native_video_player/tree/2900caaf36263577ae7cabc24b05aaefcdd4c77b).
+Clone both repositories into the same parent directory. The commands below select the [player revision used by Luma 1.0.4](https://github.com/FridaySteven/flutter_native_video_player/tree/5d5766fe6a3df5472b218f8e00d85cf510c7c70c).
 
 ```sh
 git clone https://github.com/FridaySteven/flutter_native_video_player.git
-git -C flutter_native_video_player checkout --detach 2900caaf36263577ae7cabc24b05aaefcdd4c77b
+git -C flutter_native_video_player checkout --detach 5d5766fe6a3df5472b218f8e00d85cf510c7c70c
 git clone https://github.com/FridaySteven/luma_player.git
 cd luma_player
 fvm install
@@ -90,9 +90,9 @@ The app identifier is `dev.nativevideo.luma`. The local debug builds have no dis
 
 ### Release details
 
-The Android 1.0.3 APK uses `lib/main.dart`, `config/app.json`, version code 4 and compressed native libraries. The build passes `--build-name 1.0.3 --build-number 4` to Flutter. Signing keys are kept outside the repository.
+The Android 1.0.4 APK uses `lib/main.dart`, `config/app.json`, version code 5 and compressed native libraries. The build passes `--build-name 1.0.4 --build-number 5` to Flutter. Signing keys are kept outside the repository.
 
-The compatibility adapter uses [FFmpegKit for Flutter 2.5.2](https://pub.dev/packages/ffmpeg_kit_flutter_new_full/versions/2.5.2) and [FFmpeg](https://ffmpeg.org/). See the [adapter source](https://github.com/FridaySteven/flutter_native_video_player/tree/2900caaf36263577ae7cabc24b05aaefcdd4c77b/packages/feed_video_compat), [FFmpegKit source](https://github.com/sk3llo/ffmpeg_kit_flutter/tree/full) and [third-party notices](licenses).
+The compatibility adapter uses [FFmpegKit for Flutter 2.5.2](https://pub.dev/packages/ffmpeg_kit_flutter_new_full/versions/2.5.2) and [FFmpeg](https://ffmpeg.org/). See the [adapter source](https://github.com/FridaySteven/flutter_native_video_player/tree/5d5766fe6a3df5472b218f8e00d85cf510c7c70c/packages/feed_video_compat), [FFmpegKit source](https://github.com/sk3llo/ffmpeg_kit_flutter/tree/full) and [third-party notices](licenses).
 
 ### Local debug builds
 
@@ -109,14 +109,16 @@ Flutter writes the split APK at `build/app/outputs/flutter-apk/app-arm64-v8a-deb
 
 Luma uses the local native player package, with Kotlin and Media3 on Android and Swift and AVFoundation on iOS. It tries the original file first. No backend is required. Photos can offer **Download and play** for an iCloud-only asset. Neighbor preloading never requests that download.
 
-For an MKV from another Android app, select **Open with → Luma**. Luma reads the granted video, preferring a directly accessible MediaStore file and otherwise using a private temporary copy. It does not request access to the whole gallery for that action. Luma releases a temporary document when you leave playback. If the app is killed, it reclaims that document on the next launch. To keep an independent import, use **Add → Files**. On iOS, choose the MKV in Files through Luma’s importer.
+For a video such as MKV, MXF or RealMedia from another Android app, select **Open with → Luma**. Luma reads the granted video, preferring a directly accessible MediaStore file and otherwise using a private temporary copy. It does not request access to the whole gallery for that action. Luma releases a temporary document when you leave playback. If the app is killed, it reclaims that document on the next launch. To keep an independent import, use **Add → Files**. On iOS, choose the MKV in Files through Luma’s importer.
 
-Movie mode uses one native player. If the system rejects a local movie, the separate `feed_video_compat` package first checks for a seekable stream. Eligible legacy HEVC Matroska files with AC-3 surround sound can play from the source with on-demand stereo PCM and embedded text subtitles. Luma keeps these sessions in memory and reopens the original at the saved position. See the [streaming limits](https://github.com/FridaySteven/flutter_native_video_player/blob/2900caaf36263577ae7cabc24b05aaefcdd4c77b/packages/feed_video_compat/README.md#on-demand-matroska-playback).
+Movie mode uses one native player. After a native playback failure, Luma can correct mislabeled tracks, index a compatible Matroska file, or provide short sections of audio or video as needed. Original files stay unchanged. See the [playback limits](https://github.com/FridaySteven/flutter_native_video_player/blob/5d5766fe6a3df5472b218f8e00d85cf510c7c70c/packages/feed_video_compat/README.md#on-demand-local-playback).
 
-For other incompatible movies the adapter can prepare a temporary copy on the device. Luma displays progress during preparation. Back, Stop, or switching videos cancels preparation. To speed up a quick reopen, Luma can retain one successfully played temporary copy up to 256 MiB for five minutes. Memory pressure clears it, and a changed source invalidates it. At launch, Luma checks for temporary outputs left by an interrupted process. A file lock protects copies still in use.
+* **Repackaged video** keeps the compressed picture. Luma can repair certain MP4 labels or expose eligible MKV files as a seekable video without writing a complete copy.
+* **Compatible audio** keeps the original video and supplies a replacement soundtrack while you watch.
+* **Lower resolution** means Luma converts short sections of video as needed. **Lower-resolution copy** means it prepared a temporary file. Both use up to 854 pixels on the long edge and 30 fps. Identified HDR formats can be converted to SDR during on-demand playback. To keep the original resolution, turn off **⋯ → Software video fallback**.
 
-* **Repackaged video** keeps the compressed picture and normalizes malformed HEVC levels when needed. On-demand playback uses stereo PCM. Completed copies use AAC with Matroska on Android and MP4 on iOS. Supported text subtitles are retained.
-* **Lower-resolution copy** uses local software decoding followed by a smaller MPEG-4 encode, up to 854 pixels on the long edge and 30 fps. This consumes time and battery. Turn it off in **⋯ → Software video fallback** to keep only the original-resolution options. The choice survives a relaunch. Videos marked as PQ or HLG HDR skip this conversion because it can distort their colors.
+For some files Luma still needs time to prepare a complete copy. If native playback and indexing fail, eligible files over 45 seconds or 64 MiB try on-demand conversion first when enabled. Back, Stop or switching videos cancels preparation. Luma can retain one successfully played temporary copy up to 256 MiB for five minutes. Memory pressure clears it, and a changed source invalidates it.
+
 * The compatibility budget allows inputs up to 16 GiB, six hours and 4,096 × 2,304 pixels by area, subject to free space, memory and temperature. Native playback of larger originals is independent of these preparation limits. A rejected file leaves the library and player navigation available.
 
 See the [movie playback measurements](docs/movie-playback.csv) and [verification limits](docs/verification.md).

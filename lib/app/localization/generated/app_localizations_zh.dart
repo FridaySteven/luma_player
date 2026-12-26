@@ -755,7 +755,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get softwareVideo => '软件解码备用方案';
 
   @override
-  String get softwareVideoHint => '原视频无法播放时，允许创建临时低分辨率副本。这可能需要一些时间并消耗电量。';
+  String get softwareVideoHint =>
+      '原视频无法播放时，允许以较低分辨率播放。部分视频可能需要创建临时副本，并可能消耗更多电量。';
+
+  @override
+  String get reducedPlayback => '低分辨率';
+
+  @override
+  String get compatibleAudio => '兼容音频';
 
   @override
   String get compatibility => '兼容副本';
