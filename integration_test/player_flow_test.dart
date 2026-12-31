@@ -94,7 +94,10 @@ void main() {
       await j.label('Play list once');
       expect(p.repeat, QueueRepeat.off);
       await j.tool('Gesture guide');
-      expect(find.text('Hold either side for 2× speed'), findsOneWidget);
+      expect(
+        find.textContaining('Slide down to lock or unlock'),
+        findsOneWidget,
+      );
       await j.label('Done');
       await j.tool('Audio & subtitles');
       expect(find.text('Audio track'), findsOneWidget);

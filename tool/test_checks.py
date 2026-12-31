@@ -5,12 +5,28 @@ import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 from check_formats import evaluate, stage
 from check_movie import active_stereo, color_error, verify_streams
 from check_movie_audio import verify_rates, verify_sound
 from check_system_modes import virtual
 from report import load_run, write_csv
+
+
+class GalleryPermissionTest(unittest.TestCase):
+    def test_legacy_write_is_limited_to_android_10_and_earlier(self):
+        main = Path(__file__).resolve().parents[1] / "android/app/src/main"
+        attr = "{http://schemas.android.com/apk/res/android}"
+        manifest = ElementTree.parse(main / "AndroidManifest.xml")
+        write, = [p for p in manifest.findall("uses-permission")
+                  if p.get(attr + "name") == "android.permission.WRITE_EXTERNAL_STORAGE"]
+        self.assertEqual(write.get(attr + "maxSdkVersion"), "29")
+        flag = manifest.find("application").get(attr + "requestLegacyExternalStorage")
+        self.assertEqual(flag, "@bool/luma_legacy_storage")
+        for folder, expected in (("values", "false"), ("values-v29", "true"), ("values-v30", "false")):
+            values = ElementTree.parse(main / "res" / folder / "storage.xml")
+            self.assertEqual(values.findtext("bool[@name='luma_legacy_storage']"), expected)
 
 
 class MovieMixerTest(unittest.TestCase):

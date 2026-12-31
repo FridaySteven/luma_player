@@ -5,7 +5,7 @@
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Show thumbnails and play the videos you choose from Photos. Your library stays on your device.</string>
+		<string>Show thumbnails, play videos and delete selected videos from Photos when you confirm.</string>
 		<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
 		<true/>
 		<key>UIBackgroundModes</key>

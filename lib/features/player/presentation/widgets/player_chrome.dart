@@ -188,10 +188,13 @@ final class PlayerChrome extends StatelessWidget {
       onTap: player.playPause,
       child: Material(
         type: MaterialType.circle,
-        color: center ? const Color(0x870C0F14) : AppColors.primary,
+        color: center ? Colors.transparent : AppColors.primary,
         child: InkWell(
           key: Key(center ? 'center-play' : 'bottom-play'),
           customBorder: const CircleBorder(),
+          overlayColor: center
+              ? const WidgetStatePropertyAll(Colors.transparent)
+              : null,
           onTap: player.playPause,
           child: SizedBox.square(
             dimension: diameter,
@@ -199,6 +202,9 @@ final class PlayerChrome extends StatelessWidget {
               icon,
               size: center ? (compact ? 38 : 46) : 34,
               color: center ? Colors.white : AppColors.ink,
+              shadows: center
+                  ? const [Shadow(color: Colors.black54, blurRadius: 5)]
+                  : null,
             ),
           ),
         ),
@@ -243,7 +249,15 @@ final class PlayerChrome extends StatelessWidget {
     );
     final section = player.section;
     final repeatActive = section != null || player.repeat != QueueRepeat.off;
-    final seek = SeekRail(player: player, target: scrubTarget, scrub: onScrub);
+    final rail = SeekRail(player: player, target: scrubTarget, scrub: onScrub);
+    final diagnostics = player.diagnostics;
+    final seek = diagnostics == null
+        ? rail
+        : Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (_) => diagnostics.action(PlaybackAction.timeline),
+            child: rail,
+          );
     final lock = _lockButton(context);
     final loop = ActionIcon(
       player.repeat == QueueRepeat.single
@@ -574,8 +588,9 @@ final class _ToolChip extends StatelessWidget {
 }
 
 final class UnavailableVideo extends StatelessWidget {
-  const UnavailableVideo(this.player, {super.key});
+  const UnavailableVideo(this.player, {this.onDiagnostics, super.key});
   final PlayerSession player;
+  final VoidCallback? onDiagnostics;
 
   @override
   Widget build(BuildContext context) {
@@ -635,6 +650,15 @@ final class UnavailableVideo extends StatelessWidget {
                         label: cloud ? s.cloudPlay : s.retry,
                         onPressed: player.playPause,
                       ),
+                      if (player.diagnostics != null &&
+                          onDiagnostics != null) ...[
+                        const SizedBox(height: 8),
+                        AppButton.outline(
+                          label: s.playbackDiagnostics,
+                          icon: LucideIcons.bug,
+                          onPressed: onDiagnostics,
+                        ),
+                      ],
                     ],
                   ),
                 ),

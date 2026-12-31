@@ -291,8 +291,11 @@ final class DeviceLibrary implements IncomingVideoSource {
   @override
   Future<void> removeImport(LocalVideo video) async {
     final path = video.path;
+    final folder = await _movies();
     if (path == null ||
-        p.dirname(path) != (await _movies()).path ||
+        p.dirname(path) != folder.path ||
+        await FileSystemEntity.type(folder.path, followLinks: false) !=
+            FileSystemEntityType.directory ||
         p.basename(path) != video.name ||
         video.id != 'doc:${video.name}') {
       throw MediaProblem.permission;
@@ -308,6 +311,72 @@ final class DeviceLibrary implements IncomingVideoSource {
     await file.delete();
     _metadata.remove(video.id);
     clearThumbnails();
+  }
+
+  @override
+  Future<DeletionResult> deleteVideos(List<LocalVideo> videos) async {
+    final ids = <String>{};
+    final gallery = <LocalVideo>[];
+    final imports = <LocalVideo>[];
+    for (final item in videos) {
+      if (!ids.add(item.id)) throw MediaProblem.unavailable;
+      if (item.imported) {
+        imports.add(item);
+      } else if (item.id.startsWith('ms:') || item.id.startsWith('ph:')) {
+        gallery.add(item);
+      } else {
+        // In particular, an Open with grant is never a deletion target.
+        throw MediaProblem.permission;
+      }
+    }
+    final removed = <String>{};
+    // System consent must come first. Cancelling a mixed selection must
+    // leave private copies alone, even after an earlier prompt succeeded.
+    // MediaStore limits an Android 16 delete request to 2,000 URIs.
+    const groupLimit = 2000;
+    for (var start = 0; start < gallery.length; start += groupLimit) {
+      final group = gallery
+          .skip(start)
+          .take(groupLimit)
+          .toList(growable: false);
+      final allowed = group.map((item) => item.id).toSet();
+      try {
+        final response = await _channel.invokeMapMethod<String, Object?>(
+          'deleteVideos',
+          {
+            'items': [
+              for (final item in group)
+                {
+                  'id': item.id,
+                  'name': item.name,
+                  'modified': item.modifiedMs,
+                  'bytes': item.bytes,
+                },
+            ],
+          },
+        );
+        final confirmed =
+            (response?['removed'] as List?)?.whereType<String>().toSet() ??
+            <String>{};
+        removed.addAll(confirmed.intersection(allowed));
+        if (removed.isNotEmpty) clearThumbnails();
+        final cancelled = response?['cancelled'] == true;
+        if (cancelled || !confirmed.containsAll(allowed)) {
+          return (removed: removed, cancelled: cancelled);
+        }
+      } on Object {
+        return (removed: removed, cancelled: false);
+      }
+    }
+    for (final item in imports) {
+      try {
+        await removeImport(item);
+        removed.add(item.id);
+      } on Object {
+        // A changed or lost private file cannot invalidate a prior success.
+      }
+    }
+    return (removed: removed, cancelled: false);
   }
 
   @override

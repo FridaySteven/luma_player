@@ -1,6 +1,12 @@
 part of 'library_bloc.dart';
 
-enum LibraryNotice { importFailed, historyFailed, settingsFailed, removeFailed }
+enum LibraryNotice {
+  importFailed,
+  historyFailed,
+  settingsFailed,
+  removeFailed,
+  removePartial,
+}
 
 final class LibraryState {
   LibraryState({
@@ -12,6 +18,7 @@ final class LibraryState {
     this.query = '',
     this.busy = true,
     this.importing = false,
+    this.deleting = false,
     this.failed = false,
     this.total = 0,
     this.notice,
@@ -28,6 +35,7 @@ final class LibraryState {
   final String query;
   final bool busy;
   final bool importing;
+  final bool deleting;
   final bool failed;
   final int total;
   final LibraryNotice? notice;
@@ -58,6 +66,7 @@ final class LibraryState {
     String? query,
     bool? busy,
     bool? importing,
+    bool? deleting,
     bool? failed,
     int? total,
     LibraryNotice? notice,
@@ -73,6 +82,7 @@ final class LibraryState {
     query: query ?? this.query,
     busy: busy ?? this.busy,
     importing: importing ?? this.importing,
+    deleting: deleting ?? this.deleting,
     failed: failed ?? this.failed,
     total: total ?? this.total,
     notice: notice,

@@ -150,6 +150,28 @@
   "removeCopy": "移除导入的副本",
   "removeMessage": "只会移除 Luma 中的副本，原文件不受影响。",
   "remove": "移除",
+  "deleteVideo": "删除视频",
+  "delete": "删除",
+  "deleteVideosTitle": "删除 {count} 个视频？",
+  "@deleteVideosTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteOriginals": "所选的 {count} 个视频将从设备图库中删除，也可能从同步的设备上删除。",
+  "deleteCopies": "仅移除 Luma 中选中的副本，原文件不受影响。",
+  "deleteMixed": "图库中的原视频将被删除，也可能从同步的设备上删除。对于导入的视频，仅移除 Luma 中的副本。",
+  "selectionCount": "已选 {count} 项",
+  "@selectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deletingVideos": "正在删除…",
   "emptyTitle": "暂无视频",
   "emptyInfo": "设备上的视频会显示在这里，也可以从文件导入视频。",
   "allowTitle": "集中查看你的视频",
@@ -167,7 +189,8 @@
   "failedImport": "部分视频导入失败，请检查存储空间后重试。",
   "failedHistory": "无法保存或加载播放进度。",
   "failedSettings": "请在设备设置中管理视频访问权限。",
-  "failedRemove": "副本已更改或不可用。",
+  "failedRemove": "部分视频无法删除，请检查访问权限后重试。",
+  "deletedApproved": "仅删除了您已确认的视频。",
   "results": "搜索结果",
   "duration": "时长",
   "resolution": "分辨率",
@@ -195,6 +218,12 @@
   "position": "播放位置",
   "more": "更多控制",
   "options": "播放控制",
+  "playbackDiagnostics": "播放诊断",
+  "copyPlaybackReport": "复制报告",
+  "reportCopied": "报告已复制",
+  "refreshPlaybackReport": "刷新报告",
+  "reportCopyFailed": "复制失败。请选中下方文字手动复制。",
+  "reportPrivacy": "报告仅保存在本机，除非您主动分享。报告不含视频名称、文件路径或视频内容。",
   "speed": "播放速度",
   "normal": "正常",
   "repeat": "循环播放",
@@ -289,8 +318,8 @@
   "gestures": "手势说明",
   "tapGuide": "轻触显示或隐藏控制",
   "seekGuide": "左右滑动调整进度",
-  "doubleGuide": "双击左右两侧快退或快进 5 秒",
-  "holdGuide": "长按屏幕任一侧以 2 倍速播放",
+  "doubleGuide": "双击左侧或右侧快退或快进 5 秒，继续点击可连续跳转。",
+  "holdGuide": "长按以 2 倍速播放，左右滑动调速，下滑锁定或解锁倍速。",
   "zoomGuide": "双指捏合缩放，双指拖动画面",
   "backFive": "快退 5 秒",
   "forwardFive": "快进 5 秒",
@@ -317,6 +346,15 @@
   "compatibility": "兼容副本",
   "remux": "已重新封装",
   "smallCopy": "低分辨率副本",
+  "speedLocked": "倍速已锁定",
+  "resumeUnavailable": "无法从 {time} 继续播放",
+  "@resumeUnavailable": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "resumed": "从 {time} 继续播放",
   "@resumed": {
     "placeholders": {

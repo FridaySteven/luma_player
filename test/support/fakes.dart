@@ -86,6 +86,13 @@ final class MemoryHistory implements ViewingHistory {
   Future<void> forget(String id) async {
     records.remove(id);
   }
+
+  @override
+  Future<void> forgetAll(Set<String> ids) async {
+    for (final id in ids) {
+      records.remove(id);
+    }
+  }
 }
 
 final class ViewLibrary extends MemoryLibrary implements IncomingVideoSource {
@@ -116,6 +123,8 @@ base class MemoryLibrary implements VideoLibrary {
   final errors = <String, MediaProblem>{};
   final probed = <String>[];
   final downloads = <String>[];
+  final deletions = <List<LocalVideo>>[];
+  Future<DeletionResult> Function(List<LocalVideo>)? onDelete;
   @override
   Stream<void> get changes => changed.stream;
   @override
@@ -152,6 +161,16 @@ base class MemoryLibrary implements VideoLibrary {
   }
 
   @override
+  Future<DeletionResult> deleteVideos(List<LocalVideo> items) async {
+    deletions.add(items);
+    final result =
+        await onDelete?.call(items) ??
+        (removed: items.map((v) => v.id).toSet(), cancelled: false);
+    videos.removeWhere((v) => result.removed.contains(v.id));
+    return result;
+  }
+
+  @override
   Future<Uint8List?> thumbnail(LocalVideo video, {bool large = false}) async =>
       null;
   @override
@@ -179,7 +198,7 @@ base class MemoryLibrary implements VideoLibrary {
 
 /// Synthetic native frame events for deterministic selection and boundary races.
 final class TestFeed extends FeedPlayerController {
-  TestFeed() : super(videos: const [], loop: false);
+  TestFeed({super.collectDiagnostics}) : super(videos: const [], loop: false);
   final requests = <String>[];
   final starts = <Duration?>[];
   final seeks = <int>[];
@@ -187,6 +206,31 @@ final class TestFeed extends FeedPlayerController {
   int maxWindow = 0;
   String? current;
   bool playing = false;
+  double? _temporarySpeed;
+
+  @override
+  double get speed => _temporarySpeed ?? super.speed;
+  @override
+  bool get isFastForwarding => _temporarySpeed != null;
+  @override
+  void fastForward([double rate = 2]) {
+    _temporarySpeed = rate;
+    play();
+  }
+
+  @override
+  void endFastForward() {
+    if (_temporarySpeed == null) return;
+    _temporarySpeed = null;
+    notifyListeners();
+  }
+
+  @override
+  void setSpeed(double speed) {
+    _temporarySpeed = null;
+    super.setSpeed(speed);
+  }
+
   Future<Duration?> Function()? sample;
 
   @override
@@ -219,6 +263,7 @@ final class TestFeed extends FeedPlayerController {
   @override
   void stop() {
     stops++;
+    _temporarySpeed = null;
     playing = false;
     current = null;
     value = const FeedPlayback();
@@ -233,6 +278,7 @@ final class TestFeed extends FeedPlayerController {
   @override
   void pause() {
     playing = false;
+    _temporarySpeed = null;
     notifyListeners();
   }
 
@@ -244,12 +290,13 @@ final class TestFeed extends FeedPlayerController {
     FeedPhase? phase,
     String? id,
     bool withFrame = true,
+    bool seekable = true,
   }) {
     if (phase == FeedPhase.ended || phase == FeedPhase.failed) playing = false;
     value = FeedPlayback(
       id: id ?? current,
       textureId: withFrame ? 5 : null,
-      isSeekable: true,
+      isSeekable: seekable,
       width: 1920,
       height: 1080,
       phase: phase ?? (playing ? FeedPhase.playing : FeedPhase.paused),

@@ -4,7 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_native_video_player/flutter_native_video_player.dart';
 
 import '../../library/domain/local_video.dart';
+import '../data/recording_headers.dart';
 import '../domain/playback_rules.dart';
+
+part 'playback_diagnostics.dart';
 
 /// One route owns one native pool. Selection and timer callbacks must still
 /// belong to the active queue entry before they can change what the user sees.
@@ -29,7 +32,7 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
       // Android may resume the app before the new provider returns a
       // title. Release the old player before it can resume that decoder.
       _incoming = source.viewRequests.listen((_) {
-        if (!_closed && !stopped) stop();
+        if (active && !stopped) stop();
       });
     }
   }
@@ -51,15 +54,21 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
   int? _seeking;
   int _seekAt = 0;
   int _resume = 0;
+  int _missedResume = 0;
+  PlaybackDiagnostics? _diagnostics;
+  PlaybackDiagnostics? get diagnostics => _diagnostics;
   WatchPoint? _checkpoint;
   int _lastPosition = 0;
   bool _seen = false;
   bool _prefetching = false;
   bool _ended = false;
   bool _closed = false;
+  bool _leaving = false;
   bool _foreground = true;
   bool _playWhenOpened = true;
   bool _pauseAfterHold = false;
+  bool _holding = false;
+  bool _speedLocked = false;
   bool _changing = false;
   bool _failedWrite = false;
   bool _sleepExpired = false;
@@ -114,13 +123,16 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
       : video.durationMs;
   int get positionMs => stopped ? 0 : _seeking ?? _lastPosition;
   int get resumedAt => _resume;
+  int get missedResume => _missedResume;
+  bool get holding => _holding && feed.isFastForwarding;
+  bool get speedLocked => _speedLocked && feed.isFastForwarding;
   WatchPoint? get watch => _points[video.id];
   DateTime? get deadline => _deadline;
   int get secondsLeft =>
       ((_deadline?.difference(DateTime.now()).inMilliseconds ?? 0) / 1000)
           .ceil()
           .clamp(0, 86400);
-  bool get active => !_closed;
+  bool get active => !_closed && !_leaving;
   bool get foreground => _foreground;
   bool takeSleepNotice() {
     final value = _sleepExpired;
@@ -135,14 +147,14 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> start() => open(index, fromStart: restart);
-  bool _valid(int token) => !_closed && token == _serial;
+  bool _valid(int token) => active && token == _serial;
 
   Future<void> open(
     int target, {
     bool fromStart = false,
     bool download = false,
   }) async {
-    if (_closed || target < 0 || target >= count) return;
+    if (!active || target < 0 || target >= count) return;
     final last = video;
     save();
     final token = ++_serial;
@@ -158,6 +170,7 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
     } else if (feed.playWhenReady) {
       feed.pause();
     }
+    _resetHold();
     feed.endFastForward();
     _pendingMark = null;
     if (target != index || fromStart) section = null;
@@ -165,10 +178,14 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
     _resume = fromStart
         ? 0
         : _points[video.id]?.resumeMs(video.durationMs) ?? 0;
+    _missedResume = 0;
+    _diagnostics = feed.collectDiagnostics
+        ? PlaybackDiagnostics._(this, watch, _resume, fromStart)
+        : null;
     _lastPosition = _resume;
     _checkpoint = null;
     _seeking = null;
-    _seen = _ended = _prefetching = _pauseAfterHold = false;
+    _seen = _ended = _prefetching = false;
     _lastCheckpoint = 0;
     problem = null;
     opening = true;
@@ -190,6 +207,9 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
         return;
       }
       if (path == null || path.isEmpty) throw MediaProblem.unavailable;
+      _diagnostics?._resolved = path.contains('/luma-session/')
+          ? 'sessionCopy'
+          : 'direct';
       final replaced = _paths[index];
       _paths[index] = path;
       final obsolete = <String>[
@@ -258,7 +278,7 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _changed() {
-    if (_closed) return;
+    if (!active) return;
     // Both speaker buttons and the volume slider share this controller.
     // Only crossing zero changes the saved mute preference.
     final muteChanged = _muted != feed.muted;
@@ -272,6 +292,27 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     final state = frame;
+    _diagnostics?._sample(state);
+    if (_holding || _speedLocked) {
+      // The controller also ends temporary speed on an interruption, a
+      // preset change or loss of focus. A lock belongs to this video only.
+      if (failed ||
+          ended ||
+          feed.isInPictureInPicture ||
+          !feed.isFastForwarding) {
+        final pauseAgain =
+            _pauseAfterHold && feed.playWhenReady && !failed && !ended;
+        _resetHold();
+        if (pauseAgain) {
+          pause();
+          return;
+        }
+        if (feed.isFastForwarding) {
+          feed.endFastForward();
+          return;
+        }
+      }
+    }
     if (state.phase == FeedPhase.failed) {
       _pendingMark = null;
       cancelMarkRead();
@@ -282,12 +323,26 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
       final actual = state.position.inMilliseconds;
       if (_seeking case final target?) {
         if ((actual - target).abs() <= 400 || time - _seekAt >= 2500) {
+          _diagnostics?._event(
+            'seek clock target=$target actual=$actual elapsed=${time - _seekAt}ms '
+            'frames=${state.renderedFrames} matched=${(actual - target).abs() <= 400}',
+          );
           _seeking = null;
         }
       }
       if (_seeking == null) _lastPosition = actual;
       if (!_seen) {
         _seen = true;
+        // A readable duration is not proof of random access. Check the first
+        // native picture before announcing a resume or replacing its bookmark.
+        if (_resume > 0 &&
+            (!state.isSeekable ||
+                actual == 0 ||
+                actual < _resume - 500 ||
+                actual > _resume + 1500)) {
+          _missedResume = _resume;
+          _resume = 0;
+        }
         _lastCheckpoint = time;
         save();
       }
@@ -338,8 +393,10 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void save({bool completed = false}) {
-    if (!_seen || stopped || opening || _closed) return;
+    if (!_seen || stopped || opening || !active) return;
     final finished = completed || (_ended && section == null);
+    if (!finished && positionMs < _missedResume) return;
+    _missedResume = 0;
     // Pause, app visibility, route exit and disposal can all checkpoint the
     // same frame. Coalesce only within this opening, and retry failed writes.
     final previous = _checkpoint;
@@ -357,15 +414,42 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
     );
     _checkpoint = point;
     _points[video.id] = point;
+    final report = _diagnostics;
+    if (report != null) report._write = 'pending';
     unawaited(
-      history.save(video.id, point).catchError((Object _) {
-        if (identical(_checkpoint, point)) _checkpoint = null;
-        if (!_closed && !_failedWrite) {
-          _failedWrite = true;
-          notifyListeners();
-        }
-      }),
+      history
+          .save(video.id, point)
+          .then<void>((_) {
+            if (report != null && identical(_checkpoint, point)) {
+              report._write = 'saved';
+            }
+          })
+          .catchError((Object _) {
+            if (report != null && identical(_checkpoint, point)) {
+              report._write = 'failed';
+            }
+            if (identical(_checkpoint, point)) _checkpoint = null;
+            if (active && !_failedWrite) {
+              _failedWrite = true;
+              notifyListeners();
+            }
+          }),
     );
+  }
+
+  /// The library reloads as soon as the route pops, before disposal.
+  /// Commit once and ignore late frames during the closing transition.
+  void leave() {
+    if (!active) return;
+    cancelMarkRead();
+    if (feed.preparation.value != null || feed.isStreamingMovie) {
+      stop();
+    } else {
+      pause();
+    }
+    _leaving = true;
+    _sleep?.cancel();
+    _sleepTicks?.cancel();
   }
 
   void stop() {
@@ -376,7 +460,7 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
     section = null;
     _pendingMark = null;
     _seeking = null;
-    _pauseAfterHold = false;
+    _resetHold();
     _seen = false;
     opening = false;
     stopped = true;
@@ -416,7 +500,7 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
   void pause() {
     _pauseRevision++;
     _playWhenOpened = false;
-    _pauseAfterHold = false;
+    _resetHold();
     _boundary?.cancel();
     if (!opening && !stopped) feed.pause();
     save();
@@ -451,7 +535,9 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _seek(int position) {
+    _diagnostics?._seek(position);
     cancelMarkRead();
+    _missedResume = 0;
     _boundary?.cancel();
     _seeking = position;
     _lastPosition = position;
@@ -461,15 +547,48 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void beginHold() {
-    if (!ready || feed.isFastForwarding || ended) return;
+    if (!ready ||
+        holding ||
+        ended ||
+        !_foreground ||
+        feed.isInPictureInPicture) {
+      return;
+    }
+    _holding = true;
+    if (speedLocked) {
+      notifyListeners();
+      return;
+    }
     _pauseAfterHold = !intended;
     feed.fastForward();
+    if (!feed.isFastForwarding) _resetHold();
   }
 
-  void endHold() {
-    final restorePause = _pauseAfterHold;
-    _pauseAfterHold = false;
-    if (!feed.isFastForwarding) return;
+  void changeHoldSpeed(double rate) {
+    if (holding && holdSpeeds.contains(rate) && rate != feed.speed) {
+      feed.fastForward(rate);
+    }
+  }
+
+  void toggleSpeedLock() {
+    if (!holding) return;
+    _speedLocked = !_speedLocked;
+    notifyListeners();
+  }
+
+  void _resetHold() {
+    _holding = _speedLocked = _pauseAfterHold = false;
+  }
+
+  void endHold({bool cancel = false}) {
+    if (!_holding && !cancel) return;
+    if (speedLocked && !cancel) {
+      _holding = false;
+      notifyListeners();
+      return;
+    }
+    final restorePause = _pauseAfterHold && feed.playWhenReady;
+    _resetHold();
     feed.endFastForward();
     if (restorePause) pause();
   }
@@ -508,6 +627,7 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
   /// Place a cue without opening a modal or changing playback intent.
   /// A repeated tap on the same letter moves just that marker.
   Future<MarkOutcome> markPoint(SectionPoint point) async {
+    _diagnostics?._event('mark ${point.name} at=$positionMs allowed=$canMark');
     if (_closed ||
         !canMark ||
         section != null ||
@@ -628,10 +748,11 @@ final class PlayerSession extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!active) return;
     _foreground = state == AppLifecycleState.resumed;
     if (!_foreground) {
       cancelMarkRead();
-      endHold();
+      endHold(cancel: true);
       save();
       if (!feed.backgroundAudioEnabled && !feed.isInPictureInPicture) {
         _boundary?.cancel();

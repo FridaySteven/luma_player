@@ -4,6 +4,22 @@ Use a dedicated **Android emulator or iOS simulator**. The device scripts reject
 
 ## Local checks
 
+### Android playback diagnostics
+
+Playback diagnostics are included in normal builds. The report reads the installed app version and build number when the sheet opens. Verify that the first line matches the installed APK, including after an upgrade.
+
+Open the affected video. Try dragging the timeline, swiping on the picture or tapping A and B. Open **⋯ → Playback diagnostics → Copy report**. For a resume problem, close the player and reopen the same video before copying. On a playback failure, use **Playback diagnostics** directly on the error screen.
+
+The report captures the current selection only. It includes device model, codec, file size, structural header counts, native error and seek-table decisions, recent playback clocks, and resume and seek targets. It excludes video names, paths, identifiers, raw media, exception messages and captions. The header check runs only when the panel opens and reads at most 32 KiB. **Refresh** takes a new snapshot. Only the copy button writes to the clipboard. The app does not upload reports.
+
+The Android-only `integration_test/playback_diagnostics_test.dart` checks clipboard equality and selection isolation on a dedicated emulator. Use an English test library with three 40-second H.264/AAC clips. Name the normal MP4 `Normal.mp4`, the fragmented MP4 with one keyframe per second `Rebuilt.mp4`, and the single-keyframe variant `NoSeek.mp4`. For both fragmented clips, use FFmpeg `-movflags +frag_keyframe+empty_moov+default_base_moof+skip_trailer`. After installing the debug app and granting library access, run the test on the targeted emulator.
+
+```sh
+fvm flutter test --no-uninstall --no-pub --dart-define-from-file=config/app.json -d "$EMULATOR" integration_test/playback_diagnostics_test.dart
+```
+
+### Standard checks
+
 Run the setup in the [README](../README.md) from the app directory. Keep the sibling plugin checkout in place.
 
 ```sh
@@ -71,6 +87,7 @@ do
 done
 python3 -B tool/check_reopen.py "$TARGET"
 python3 -B tool/check_reopen.py "$TARGET" --long-video
+python3 -B tool/check_reopen.py "$EMULATOR" --unindexed
 python3 -B tool/check_startup.py "$TARGET"
 python3 -B tool/check_system_modes.py "$TARGET"
 # Optional on the API 36 emulator, with the pinned debug Gradle layout
@@ -79,11 +96,13 @@ python3 -B tool/check_system_modes.py "$EMULATOR" --verify-notification-icon
 
 - `player_flow` checks library sorting, layout, search, metadata, timeline, volume, the controls menu, queue, stop, SQLite progress, resume and clearing.
 - `live_controls` checks both swipe directions, actual native level readback, screen lock, the volume slider’s independence, brightness restoration, live marking across the auto-hide delay, two loop wraps, paused marking, clearing and swipes in landscape with controls hidden. On iOS simulators with fixed brightness and no adjustable output volume, both swipe directions must report unavailable and preserve playback. A fixed readback cannot count as an applied change.
-- `gestures` checks immediate consecutive center taps, picture taps and double taps, accessibility and touch activation of Fill screen, both hold zones, the 2× badge’s safe bottom-right placement before and after rotation, release, swiping across the center button, two-pointer zoom and pan, locks, rotation, sleep, timestamp entry and two A–B wraps.
+- `gestures` checks immediate consecutive center taps, picture taps, rapid five-tap runs, accessibility and touch activation of Fill screen, both hold zones, five temporary speeds, the bottom-right badge before and after rotation, locking and unlocking speed, release, swiping across the center button, two-pointer zoom and pan, screen lock, rotation, sleep, timestamp entry and two A–B wraps.
 - `queue_safety` injects a unique broken file and a private copy, exercises rapid Next and Previous and verifies that removing the private copy leaves the source unchanged.
 - `check_reopen.py` supplies a real generated MP4 to the Files import path at the picker boundary. It verifies audio and subtitle selection, then launches the app again to prove the persisted resume position and preferences. It uses `../flutter_native_video_player/example/assets/controls.mp4`. The optional `--long-video` run creates a 2 h 2 min 6 s H.264 movie with FFmpeg, seeks near the end, issues four rapid seeks, checks that the first tap selects each prefilled time component, enters 1:02:03.500 through the UI and relaunches. It checks selected positions without waiting two hours. Both runs save mute and a repeat mode, verify them after a cold launch, unmute from the sheet and confirm Play list once on a different video. Supply `--ffmpeg` for an explicit executable path.
 - `check_startup.py` creates a separate 2:02:06 moving H.264 pattern at 1280 × 720 with 24 frames per second, AAC audio and six-second keyframe spacing. It uses the real player route and the same 420-pixel tile cache as the library. The first run warms the app. Seven opens from the beginning alternate with seven saved positions 1:02:03.500 through 1:26:03.500. Each must show the requested scene on its first attempt and advance on the original file. `native` measures the controller start to its first reported frame. `texture` measures the route push to the first observed Flutter texture widget. Both use milliseconds. Supply `--ffmpeg` to select the executable. This command exercises the installed source version. The [recorded comparison](startup.csv) alternated four startup paths in a temporary copy of the test app.
 - `check_system_modes.py` tests real system PiP availability, brightness restoration, audio while hidden, timer expiry and foreground restoration. It saves two screenshots when PiP opens. On iOS it temporarily brings the simulator's Settings app forward. A declined PiP request must leave playback usable.
+
+Run `check_reopen.py` with `--unindexed` to repeat the long-video check with a local fragmented MP4 missing its segment index and final seek trailer. The Android player must open the original, seek near the end, accept rapid changes and restore the saved time in a new process.
 
 ## HEVC movie regression
 
@@ -118,7 +137,7 @@ python3 -B tool/check_movie_audio.py "$TARGET"
 python3 -B tool/check_movie_audio.py "$TARGET" --disable-encode
 ```
 
-Use the [plugin fixture instructions](https://github.com/FridaySteven/flutter_native_video_player/blob/5d5766fe6a3df5472b218f8e00d85cf510c7c70c/example/README.md#generate-synthetic-media) to generate the 80-file bench set. Use only the generated files. Keep the footage in the plugin's ignored build directory.
+Use the [plugin fixture instructions](https://github.com/FridaySteven/flutter_native_video_player/blob/12d9b4d86c73097291e4fc959d390c544a183179/example/README.md#generate-synthetic-media) to generate the 80-file bench set. Use only the generated files. Keep the footage in the plugin's ignored build directory.
 
 ```sh
 (cd ../flutter_native_video_player && python3 -B tool/generate_fixtures.py --matrix)

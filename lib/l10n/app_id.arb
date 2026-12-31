@@ -150,6 +150,28 @@
   "removeCopy": "Hapus salinan yang diimpor",
   "removeMessage": "Hanya salinan di Luma yang akan dihapus. File asli tetap di File.",
   "remove": "Hapus",
+  "deleteVideo": "Hapus video",
+  "delete": "Hapus",
+  "deleteVideosTitle": "Hapus {count} video?",
+  "@deleteVideosTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteOriginals": "{count} video akan dihapus dari galeri perangkat dan mungkin juga dari perangkat yang disinkronkan.",
+  "deleteCopies": "Hanya salinan yang dipilih di Luma yang akan dihapus. File asli tetap di File.",
+  "deleteMixed": "Video asli akan dihapus dari galeri dan mungkin juga dari perangkat yang disinkronkan. Untuk video impor, hanya salinan di Luma yang akan dihapus.",
+  "selectionCount": "{count} dipilih",
+  "@selectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deletingVideos": "Menghapus…",
   "emptyTitle": "Belum ada video",
   "emptyInfo": "Video yang disimpan di perangkat ini akan muncul di sini. Anda juga dapat mengimpor video dari File.",
   "allowTitle": "Semua video Anda di satu tempat",
@@ -167,7 +189,8 @@
   "failedImport": "Gagal mengimpor beberapa file. Periksa penyimpanan dan coba lagi.",
   "failedHistory": "Gagal menyimpan atau memuat progres.",
   "failedSettings": "Buka pengaturan perangkat untuk mengelola akses video.",
-  "failedRemove": "Salinan berubah atau tidak tersedia lagi.",
+  "failedRemove": "Beberapa video tidak dapat dihapus. Periksa izin akses lalu coba lagi.",
+  "deletedApproved": "Hanya video yang Anda setujui yang dihapus.",
   "results": "Hasil",
   "duration": "Durasi",
   "resolution": "Resolusi",
@@ -195,6 +218,12 @@
   "position": "Posisi pemutaran",
   "more": "Kontrol lainnya",
   "options": "Kontrol pemutaran",
+  "playbackDiagnostics": "Diagnostik pemutaran",
+  "copyPlaybackReport": "Salin laporan",
+  "reportCopied": "Laporan disalin",
+  "refreshPlaybackReport": "Perbarui laporan",
+  "reportCopyFailed": "Gagal menyalin. Pilih teks di bawah untuk menyalinnya secara manual.",
+  "reportPrivacy": "Laporan tetap di perangkat hingga Anda membagikannya. Nama, lokasi file, dan isi video tidak disertakan.",
   "speed": "Kecepatan putar",
   "normal": "Normal",
   "repeat": "Ulangi",
@@ -289,8 +318,8 @@
   "gestures": "Panduan gerakan",
   "tapGuide": "Ketuk untuk menampilkan atau menyembunyikan kontrol",
   "seekGuide": "Geser kiri atau kanan untuk mencari",
-  "doubleGuide": "Ketuk dua kali di sisi layar untuk melompat 5 detik",
-  "holdGuide": "Tahan salah satu sisi untuk kecepatan 2×",
+  "doubleGuide": "Ketuk dua kali di salah satu sisi untuk melompat 5 detik. Terus ketuk untuk melompat lebih jauh.",
+  "holdGuide": "Tahan untuk 2×. Geser ke kiri atau kanan untuk mengubah kecepatan. Geser ke bawah untuk mengunci atau membuka kunci.",
   "zoomGuide": "Cubit untuk zoom dan geser dua jari untuk berpindah",
   "backFive": "Mundur 5 detik",
   "forwardFive": "Maju 5 detik",
@@ -317,6 +346,15 @@
   "compatibility": "Salinan kompatibel",
   "remux": "Video dikemas ulang",
   "smallCopy": "Salinan resolusi rendah",
+  "speedLocked": "Kecepatan dikunci",
+  "resumeUnavailable": "Tidak dapat melanjutkan dari {time}",
+  "@resumeUnavailable": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "resumed": "Dilanjutkan pada {time}",
   "@resumed": {
     "placeholders": {

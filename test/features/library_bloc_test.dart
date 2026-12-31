@@ -155,7 +155,7 @@ void main() {
     },
   );
   test(
-    'Forget position keeps the clip, rejects removing a gallery source',
+    'Forget position keeps the clip and does not request deletion',
     () async {
       history.records[movie.id] = point;
       bloc = LibraryBloc(library, history);
@@ -164,12 +164,82 @@ void main() {
       await bloc.stream.firstWhere((s) => s.history.isEmpty);
       expect(bloc.state.resume, isNull);
       expect(bloc.state.items, contains(movie));
-      bloc.add(const RemoveImport(movie));
+      expect(library.deletions, isEmpty);
+    },
+  );
+
+  test(
+    'cancelled system consent leaves all history and videos in place',
+    () async {
+      history.records[movie.id] = point;
+      final pending = Completer<DeletionResult>();
+      library.onDelete = (_) => pending.future;
+      bloc = LibraryBloc(library, history);
+      await bloc.refresh();
+      final request = DeleteVideos([movie, other]);
+      bloc.add(request);
+      await bloc.stream.firstWhere((s) => s.deleting);
+      bloc.add(request);
+      await Future<void>.delayed(Duration.zero);
+      expect(library.deletions, hasLength(1));
+      pending.complete((removed: <String>{}, cancelled: true));
+      await bloc.stream.firstWhere((s) => !s.deleting);
+      await bloc.refresh();
+      expect(bloc.state.items, [movie, other, silent]);
+      expect(bloc.state.history[movie.id], point);
+      expect(bloc.state.noticeId, 0);
+    },
+  );
+
+  test('partial success forgets only confirmed, requested videos', () async {
+    history.records.addAll({
+      movie.id: point,
+      other.id: point,
+      silent.id: point,
+    });
+    library.onDelete = (_) async => (removed: {other.id}, cancelled: false);
+    bloc = LibraryBloc(library, history);
+    await bloc.refresh();
+    bloc.add(DeleteVideos([movie, other]));
+    await bloc.stream.firstWhere((s) => s.notice == LibraryNotice.removeFailed);
+    await bloc.refresh();
+    expect(bloc.state.items, [movie, silent]);
+    expect(history.records.keys, unorderedEquals([movie.id, silent.id]));
+    expect(bloc.state.history, history.records);
+  });
+
+  test('declining a later prompt keeps the remaining bookmarks', () async {
+    history.records.addAll({movie.id: point, other.id: point});
+    library.onDelete = (_) async => (removed: {movie.id}, cancelled: true);
+    bloc = LibraryBloc(library, history);
+    await bloc.refresh();
+    bloc.add(DeleteVideos([movie, other]));
+    final notice = await bloc.stream.firstWhere((s) => s.notice != null);
+    expect(notice.notice, LibraryNotice.removePartial);
+    await bloc.refresh();
+    expect(bloc.state.items, [other, silent]);
+    expect(bloc.state.history, {other.id: point});
+  });
+
+  test(
+    'a stale selection cannot delete a new version of the same video',
+    () async {
+      bloc = LibraryBloc(library, history);
+      await bloc.refresh();
+      library.videos[0] = LocalVideo(
+        id: movie.id,
+        name: movie.name,
+        addedMs: movie.addedMs,
+        durationMs: movie.durationMs,
+        modifiedMs: movie.modifiedMs + 1,
+      );
+      await bloc.refresh();
+      bloc.add(DeleteVideos([movie, other]));
       await bloc.stream.firstWhere(
         (s) => s.notice == LibraryNotice.removeFailed,
       );
-      await bloc.refresh();
-      expect(bloc.state.items, contains(movie));
+      expect(library.deletions, isEmpty);
+      expect(bloc.state.items, hasLength(3));
     },
   );
 }

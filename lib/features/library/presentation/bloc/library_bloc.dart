@@ -26,7 +26,7 @@ final class LibraryBloc extends Bloc<LibraryEvent, LibraryState> {
       await _loadHistory(emit);
     });
     on<ImportVideos>((event, emit) async {
-      if (state.importing) return;
+      if (state.importing || state.deleting) return;
       emit(state.copy(importing: true));
       try {
         if (await library.importVideos() > 0) _rescan();
@@ -37,15 +37,7 @@ final class LibraryBloc extends Bloc<LibraryEvent, LibraryState> {
         emit(state.copy(importing: false));
       }
     });
-    on<RemoveImport>((event, emit) async {
-      try {
-        await library.removeImport(event.video);
-        await _store(_history.forget(event.video.id), emit);
-      } on Object {
-        emit(state.copy(notice: LibraryNotice.removeFailed));
-      }
-      _rescan();
-    });
+    on<DeleteVideos>(_delete);
     _changes = library.changes.listen((_) => _rescan());
     final source = library;
     if (source is IncomingVideoSource) {
@@ -66,6 +58,39 @@ final class LibraryBloc extends Bloc<LibraryEvent, LibraryState> {
   StreamSubscription<void>? _requests;
   final _open = StreamController<VideoQueue>.broadcast();
   Stream<VideoQueue> get openRequests => _open.stream;
+
+  Future<void> _delete(DeleteVideos event, Emitter<LibraryState> emit) async {
+    if (event.videos.isEmpty || state.deleting || state.importing) return;
+    final current = {for (final item in state.items) item.id: item};
+    final selected = <String>{};
+    for (final item in event.videos) {
+      if (!selected.add(item.id) || current[item.id]?.sameFile(item) != true) {
+        emit(state.copy(notice: LibraryNotice.removeFailed));
+        return;
+      }
+    }
+    emit(state.copy(deleting: true));
+    try {
+      final result = await library.deleteVideos(event.videos);
+      final removed = result.removed.intersection(selected);
+      if (removed.isNotEmpty) {
+        await _store(_history.forgetAll(removed), emit);
+      }
+      if (emit.isDone || isClosed) return;
+      if (result.cancelled && removed.isNotEmpty) {
+        emit(state.copy(notice: LibraryNotice.removePartial));
+      } else if (!result.cancelled && removed.length != selected.length) {
+        emit(state.copy(notice: LibraryNotice.removeFailed));
+      }
+    } on Object {
+      if (!emit.isDone) emit(state.copy(notice: LibraryNotice.removeFailed));
+    } finally {
+      if (!emit.isDone && !isClosed) {
+        emit(state.copy(deleting: false));
+        _rescan();
+      }
+    }
+  }
 
   Future<bool> _takeRequest(Emitter<LibraryState> emit) async {
     final source = library;

@@ -300,6 +300,120 @@ void main() {
   );
 
   test(
+    'a mixed batch waits for system permission before touching imports',
+    () async {
+      const gallery = LocalVideo(
+        id: 'ms:15:3',
+        name: 'beach.mp4',
+        addedMs: 3000,
+        durationMs: 12000,
+        modifiedMs: 7000,
+        bytes: 456,
+      );
+      final source = File('${root.path}/picked.mp4');
+      await source.writeAsBytes([3, 1, 4]);
+      choices = [XFile(source.path)];
+      await library.importVideos();
+      final copy =
+          (await library.scan(LibraryAccess.denied).single).items.single;
+      var approve = false;
+      final captured = <Object?>[];
+      respond = (call) async {
+        captured.add(call.arguments);
+        return {
+          'cancelled': !approve,
+          'removed': approve ? [gallery.id, 'ms:1:2'] : <String>[],
+        };
+      };
+      final cancel = await library.deleteVideos([copy, gallery]);
+      expect(cancel.cancelled, isTrue);
+      expect(cancel.removed, isEmpty);
+      expect(await File(copy.path!).exists(), isTrue);
+      expect(captured.single, {
+        'items': [
+          {
+            'id': gallery.id,
+            'modified': 7000,
+            'bytes': 456,
+            'name': gallery.name,
+          },
+        ],
+      });
+      expect(calls.last.method, 'deleteVideos');
+      approve = true;
+      final success = await library.deleteVideos([gallery, copy]);
+      expect(success.removed, {gallery.id, copy.id});
+      expect(success.cancelled, isFalse);
+      expect(await File(copy.path!).exists(), isFalse);
+      expect(await source.readAsBytes(), [3, 1, 4]);
+    },
+  );
+
+  test('bulk deletion limits the request size and stops on denial', () async {
+    final gallery = List.generate(
+      4001,
+      (i) => LocalVideo(
+        id: 'ms:${i + 1}:42',
+        name: 'movie$i.mp4',
+        addedMs: 42000,
+        durationMs: 500,
+      ),
+    );
+    final sizes = <int>[];
+    respond = (call) async {
+      final rows = call.arguments['items'] as List;
+      sizes.add(rows.length);
+      if (sizes.length == 1) {
+        return {
+          'removed': [for (final row in rows) row['id']],
+          'cancelled': false,
+        };
+      }
+      return {'removed': <String>[], 'cancelled': true};
+    };
+    final result = await library.deleteVideos(gallery);
+    expect(result.cancelled, isTrue);
+    expect(sizes, [2000, 2000]);
+    expect(result.removed, gallery.take(2000).map((v) => v.id).toSet());
+  });
+
+  test(
+    'deleting selected imports protects changed files, symlinks and originals',
+    () async {
+      final source = File('${root.path}/clip.mp4');
+      await source.writeAsBytes([1, 2, 3]);
+      choices = List.filled(3, XFile(source.path));
+      await library.importVideos();
+      final copies = (await library.scan(LibraryAccess.denied).single).items;
+      final changed = File(copies[0].path!);
+      await changed.writeAsBytes([4, 5]);
+      final replaced = File(copies[2].path!);
+      await replaced.delete();
+      await Link(replaced.path).create(source.path);
+      final result = await library.deleteVideos(copies);
+      expect(result.removed, {copies[1].id});
+      expect(await changed.length(), 2);
+      expect(await source.readAsBytes(), [1, 2, 3]);
+      expect(await Link(replaced.path).exists(), isTrue);
+      expect(calls.where((c) => c.method == 'deleteVideos'), isEmpty);
+    },
+  );
+
+  test('an incoming read grant cannot be used to delete media', () async {
+    const grant = LocalVideo(
+      id: 'view:abc',
+      name: 'movie.mp4',
+      addedMs: 0,
+      durationMs: 100,
+    );
+    await expectLater(
+      library.deleteVideos([grant]),
+      throwsA(MediaProblem.permission),
+    );
+    expect(calls, isEmpty);
+  });
+
+  test(
     'An empty import never replaces an existing movie or leaves partial files',
     () async {
       final empty = File('${root.path}/broken.avi');

@@ -348,6 +348,38 @@ class AppLocalizationsId extends AppLocalizations {
   String get remove => 'Hapus';
 
   @override
+  String get deleteVideo => 'Hapus video';
+
+  @override
+  String get delete => 'Hapus';
+
+  @override
+  String deleteVideosTitle(int count) {
+    return 'Hapus $count video?';
+  }
+
+  @override
+  String deleteOriginals(int count) {
+    return '$count video akan dihapus dari galeri perangkat dan mungkin juga dari perangkat yang disinkronkan.';
+  }
+
+  @override
+  String get deleteCopies =>
+      'Hanya salinan yang dipilih di Luma yang akan dihapus. File asli tetap di File.';
+
+  @override
+  String get deleteMixed =>
+      'Video asli akan dihapus dari galeri dan mungkin juga dari perangkat yang disinkronkan. Untuk video impor, hanya salinan di Luma yang akan dihapus.';
+
+  @override
+  String selectionCount(int count) {
+    return '$count dipilih';
+  }
+
+  @override
+  String get deletingVideos => 'Menghapus…';
+
+  @override
   String get emptyTitle => 'Belum ada video';
 
   @override
@@ -403,7 +435,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Buka pengaturan perangkat untuk mengelola akses video.';
 
   @override
-  String get failedRemove => 'Salinan berubah atau tidak tersedia lagi.';
+  String get failedRemove =>
+      'Beberapa video tidak dapat dihapus. Periksa izin akses lalu coba lagi.';
+
+  @override
+  String get deletedApproved => 'Hanya video yang Anda setujui yang dihapus.';
 
   @override
   String get results => 'Hasil';
@@ -485,6 +521,26 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get options => 'Kontrol pemutaran';
+
+  @override
+  String get playbackDiagnostics => 'Diagnostik pemutaran';
+
+  @override
+  String get copyPlaybackReport => 'Salin laporan';
+
+  @override
+  String get reportCopied => 'Laporan disalin';
+
+  @override
+  String get refreshPlaybackReport => 'Perbarui laporan';
+
+  @override
+  String get reportCopyFailed =>
+      'Gagal menyalin. Pilih teks di bawah untuk menyalinnya secara manual.';
+
+  @override
+  String get reportPrivacy =>
+      'Laporan tetap di perangkat hingga Anda membagikannya. Nama, lokasi file, dan isi video tidak disertakan.';
 
   @override
   String get speed => 'Kecepatan putar';
@@ -718,10 +774,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get doubleGuide =>
-      'Ketuk dua kali di sisi layar untuk melompat 5 detik';
+      'Ketuk dua kali di salah satu sisi untuk melompat 5 detik. Terus ketuk untuk melompat lebih jauh.';
 
   @override
-  String get holdGuide => 'Tahan salah satu sisi untuk kecepatan 2×';
+  String get holdGuide =>
+      'Tahan untuk 2×. Geser ke kiri atau kanan untuk mengubah kecepatan. Geser ke bawah untuk mengunci atau membuka kunci.';
 
   @override
   String get zoomGuide => 'Cubit untuk zoom dan geser dua jari untuk berpindah';
@@ -806,6 +863,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get smallCopy => 'Salinan resolusi rendah';
+
+  @override
+  String get speedLocked => 'Kecepatan dikunci';
+
+  @override
+  String resumeUnavailable(String time) {
+    return 'Tidak dapat melanjutkan dari $time';
+  }
 
   @override
   String resumed(String time) {

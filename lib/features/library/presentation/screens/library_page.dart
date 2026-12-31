@@ -12,6 +12,7 @@ import '../../../../app/localization/strings.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_checkbox.dart';
 import '../../../../core/widgets/app_confirmation_dialog.dart';
 import '../../../../core/widgets/app_lazy_list_status.dart';
 import '../../../../core/widgets/app_list_row.dart';
@@ -50,6 +51,9 @@ final class _LibraryViewBodyState extends State<LibraryViewBody>
   final _search = TextEditingController();
   final _focus = FocusNode();
   bool _searching = false;
+  final _selected = <String, LocalVideo>{};
+  bool get _selecting => _selected.isNotEmpty;
+  bool _confirming = false;
   bool _playing = false;
   bool _refreshOnReturn = false;
   late final StreamSubscription<VideoQueue> _incoming;
@@ -84,7 +88,9 @@ final class _LibraryViewBodyState extends State<LibraryViewBody>
       _refreshOnReturn = true;
       return;
     }
-    if (!bloc.state.importing) unawaited(bloc.refresh());
+    if (!bloc.state.importing && !bloc.state.deleting) {
+      unawaited(bloc.refresh());
+    }
   }
 
   void _top() {
@@ -131,7 +137,11 @@ final class _LibraryViewBodyState extends State<LibraryViewBody>
   }
 
   Future<void> _play(LocalVideo video, {bool restart = false}) async {
-    if (_playing) return;
+    if (_playing || bloc.state.deleting) return;
+    if (_selecting) {
+      _toggleSelection(video);
+      return;
+    }
     final state = bloc.state;
     final index = state.visible.indexWhere((it) => it.id == video.id);
     if (index < 0) return;
@@ -142,6 +152,7 @@ final class _LibraryViewBodyState extends State<LibraryViewBody>
   }
 
   Future<void> _openIncoming(VideoQueue queue) async {
+    if (_selecting && mounted) setState(_selected.clear);
     _requested = queue;
     if (_closingPlayer || !mounted) return;
     _closingPlayer = true;
@@ -185,10 +196,10 @@ final class _LibraryViewBodyState extends State<LibraryViewBody>
   }
 
   Future<void> _more(LocalVideo video) async {
+    if (_selecting || bloc.state.deleting || _confirming) return;
     final watch = bloc.state.history[video.id];
     final choice = await videoTools(context, video, watch);
     if (!mounted || choice == null) return;
-    final s = context.strings;
     switch (choice) {
       case VideoAction.play:
         await _play(video);
@@ -199,64 +210,149 @@ final class _LibraryViewBodyState extends State<LibraryViewBody>
       case VideoAction.details:
         await showVideoDetails(context, video, watch);
       case VideoAction.remove:
-        final confirm = await showAppConfirmationDialog(
-          context: context,
-          title: s.removeCopy,
-          message: s.removeMessage,
-          confirmLabel: s.remove,
-          cancelLabel: s.cancel,
-          isDestructive: true,
-        );
-        if (mounted && confirm) bloc.add(RemoveImport(video));
+        await _delete([video]);
     }
+  }
+
+  void _toggleSelection(LocalVideo video) {
+    if (_confirming || bloc.state.deleting || bloc.state.importing) return;
+    _focus.unfocus();
+    setState(() {
+      if (_selected.remove(video.id) == null) _selected[video.id] = video;
+    });
+  }
+
+  Future<void> _delete(Iterable<LocalVideo> selection) async {
+    if (_confirming || bloc.state.deleting || bloc.state.importing) return;
+    final items = List<LocalVideo>.unmodifiable(selection);
+    if (items.isEmpty) return;
+    final copies = items.where((v) => v.imported).length;
+    final copy = items.length == 1 && copies == 1;
+    final s = context.strings;
+    final body = copy
+        ? s.removeMessage
+        : copies == 0
+        ? s.deleteOriginals(items.length)
+        : copies == items.length
+        ? s.deleteCopies
+        : s.deleteMixed;
+    _confirming = true;
+    try {
+      final confirmed = await showAppConfirmationDialog(
+        context: context,
+        title: copy ? s.removeCopy : s.deleteVideosTitle(items.length),
+        icon: LucideIcons.trash2,
+        message: items.length == 1 ? '${items.single.name}\n\n$body' : body,
+        confirmLabel: copy ? s.remove : s.delete,
+        cancelLabel: s.cancel,
+        isDestructive: true,
+      );
+      if (mounted && confirmed) bloc.add(DeleteVideos(items));
+    } finally {
+      _confirming = false;
+    }
+  }
+
+  Widget _selectionHeader(LibraryState state) {
+    final s = context.strings;
+    final all =
+        state.visible.isNotEmpty &&
+        state.visible.every((v) => _selected.containsKey(v.id));
+    final blocked = state.deleting || state.importing || state.busy;
+    return Row(
+      children: [
+        ActionIcon(
+          LucideIcons.x,
+          s.cancel,
+          state.deleting ? null : () => setState(_selected.clear),
+          key: const Key('cancel-selection'),
+        ),
+        Expanded(
+          child: Text(
+            state.deleting
+                ? s.deletingVideos
+                : s.selectionCount(_selected.length),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        Tooltip(
+          message: MaterialLocalizations.of(context).selectAllButtonLabel,
+          child: AppCheckbox(
+            key: const Key('select-all-videos'),
+            value: all,
+            onChanged: blocked
+                ? null
+                : (value) => setState(() {
+                    _selected.clear();
+                    if (value) {
+                      for (final video in state.visible) {
+                        _selected[video.id] = video;
+                      }
+                    }
+                  }),
+          ),
+        ),
+        ActionIcon(
+          LucideIcons.trash2,
+          s.delete,
+          blocked ? null : () => _delete(_selected.values),
+          key: const Key('delete-selection'),
+          color: AppColors.destructive,
+        ),
+      ],
+    );
   }
 
   Widget _header(LibraryState state) {
     final s = context.strings;
     return Padding(
       padding: const EdgeInsets.fromLTRB(19, 7, 8, 9),
-      child: Row(
-        children: [
-          if (_searching) ...[
-            Expanded(
-              child: AppTextField.search(
-                controller: _search,
-                focusNode: _focus,
-                hint: s.searchVideos,
-                onChanged: _query,
-                clearTooltip: s.clearSearch,
-                textInputAction: TextInputAction.search,
-              ),
+      child: _selecting
+          ? _selectionHeader(state)
+          : Row(
+              children: [
+                if (_searching) ...[
+                  Expanded(
+                    child: AppTextField.search(
+                      controller: _search,
+                      focusNode: _focus,
+                      hint: s.searchVideos,
+                      onChanged: _query,
+                      clearTooltip: s.clearSearch,
+                      textInputAction: TextInputAction.search,
+                    ),
+                  ),
+                  ActionIcon(LucideIcons.x, s.cancel, () => _searchMode(false)),
+                ] else ...[
+                  const LumaMark(size: 33),
+                  const SizedBox(width: 9),
+                  const Expanded(
+                    child: Text(
+                      'Luma',
+                      style: TextStyle(
+                        color: AppColors.white,
+                        fontSize: 27,
+                        letterSpacing: -1.15,
+                        height: 1.1,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  ActionIcon(
+                    LucideIcons.search,
+                    s.searchVideos,
+                    () => _searchMode(true),
+                  ),
+                  ActionIcon(
+                    LucideIcons.folderPlus,
+                    s.importTitle,
+                    state.importing ? null : _add,
+                  ),
+                ],
+              ],
             ),
-            ActionIcon(LucideIcons.x, s.cancel, () => _searchMode(false)),
-          ] else ...[
-            const LumaMark(size: 33),
-            const SizedBox(width: 9),
-            const Expanded(
-              child: Text(
-                'Luma',
-                style: TextStyle(
-                  color: AppColors.white,
-                  fontSize: 27,
-                  letterSpacing: -1.15,
-                  height: 1.1,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            ActionIcon(
-              LucideIcons.search,
-              s.searchVideos,
-              () => _searchMode(true),
-            ),
-            ActionIcon(
-              LucideIcons.folderPlus,
-              s.importTitle,
-              state.importing ? null : _add,
-            ),
-          ],
-        ],
-      ),
     );
   }
 
@@ -359,6 +455,8 @@ final class _LibraryViewBodyState extends State<LibraryViewBody>
         grid: grid,
         onTap: () => _play(item),
         onMore: () => _more(item),
+        onLongPress: () => _toggleSelection(item),
+        selected: _selecting ? _selected.containsKey(item.id) : null,
       );
     }
 
@@ -394,6 +492,8 @@ final class _LibraryViewBodyState extends State<LibraryViewBody>
                 library: bloc.library,
                 point: state.history[resume.id]!,
                 onTap: () => _play(resume),
+                onLongPress: () => _toggleSelection(resume),
+                selected: _selecting ? _selected.containsKey(resume.id) : null,
               ),
             ),
           ),
@@ -499,38 +599,60 @@ final class _LibraryViewBodyState extends State<LibraryViewBody>
 
   @override
   Widget build(BuildContext context) => BlocConsumer<LibraryBloc, LibraryState>(
-    listenWhen: (previous, next) =>
-        previous.noticeId != next.noticeId && next.notice != null,
     listener: (context, state) {
+      // An in-progress paginated scan may temporarily omit selected items.
+      // A completed scan must never transfer a check to a replacement file.
+      if (_selecting && !state.busy && !state.failed) {
+        final current = {for (final video in state.visible) video.id: video};
+        _selected.removeWhere(
+          (id, video) => current[id]?.sameFile(video) != true,
+        );
+      }
+      if (state.notice == null) return;
       final s = context.strings;
-      AppToast.show(context, switch (state.notice!) {
-        LibraryNotice.importFailed => s.failedImport,
-        LibraryNotice.historyFailed => s.failedHistory,
-        LibraryNotice.settingsFailed => s.failedSettings,
-        LibraryNotice.removeFailed => s.failedRemove,
-      }, type: AppToastType.error);
+      AppToast.show(
+        context,
+        switch (state.notice!) {
+          LibraryNotice.importFailed => s.failedImport,
+          LibraryNotice.historyFailed => s.failedHistory,
+          LibraryNotice.settingsFailed => s.failedSettings,
+          LibraryNotice.removeFailed => s.failedRemove,
+          LibraryNotice.removePartial => s.deletedApproved,
+        },
+        type: state.notice == LibraryNotice.removePartial
+            ? AppToastType.success
+            : AppToastType.error,
+      );
     },
     builder: (context, state) => AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: PopScope(
-        canPop: !_searching,
+        canPop: !_searching && !_selecting && !state.deleting,
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && _searching) _searchMode(false);
+          if (didPop || state.deleting) return;
+          if (_selecting) {
+            setState(_selected.clear);
+          } else if (_searching) {
+            _searchMode(false);
+          }
         },
-        child: Scaffold(
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1120),
-                child: Column(
-                  children: [
-                    _header(state),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, box) => _content(state, box),
+        child: AbsorbPointer(
+          absorbing: state.deleting,
+          child: Scaffold(
+            body: SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1120),
+                  child: Column(
+                    children: [
+                      _header(state),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, box) => _content(state, box),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

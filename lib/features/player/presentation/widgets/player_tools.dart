@@ -16,6 +16,7 @@ import '../../domain/playback_rules.dart';
 import '../player_session.dart';
 
 enum PlayerTool {
+  diagnostics,
   stop,
   speed,
   repeat,
@@ -155,6 +156,8 @@ Future<PlayerTool?> playbackTools(
       builder: (context, child) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (player.diagnostics != null)
+            row(LucideIcons.bug, s.playbackDiagnostics, PlayerTool.diagnostics),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Row(
@@ -281,6 +284,7 @@ Future<void> speedTools(BuildContext context, PlayerSession player) async {
         alignment: WrapAlignment.center,
         children: [
           for (final value in const [
+            .1,
             .25,
             .5,
             .75,
@@ -291,6 +295,7 @@ Future<void> speedTools(BuildContext context, PlayerSession player) async {
             2.0,
             2.5,
             3.0,
+            4.0,
           ])
             ChoiceChip(
               label: Text(speedLabel(value)),

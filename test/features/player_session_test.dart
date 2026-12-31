@@ -205,6 +205,23 @@ void main() {
     },
   );
 
+  test(
+    'a closing route cannot overwrite the bookmark read by the library',
+    () async {
+      await p.start();
+      feed.report(2100);
+      feed.report(6509);
+      p.leave();
+      expect(p.active, isFalse);
+      final onBack = history.records[movie.id];
+      expect(onBack?.positionMs, 6509);
+      feed.report(6753);
+      p.didChangeAppLifecycleState(AppLifecycleState.inactive);
+      p.dispose();
+      expect(history.records[movie.id], same(onBack));
+    },
+  );
+
   test('Seeking stores user intent until native playback catches up', () async {
     await p.start();
     feed.report(3200);
@@ -227,6 +244,118 @@ void main() {
     expect(p.resumedAt, 0);
     expect(feed.starts.last, isNull);
   });
+
+  for (final seekable in [true, false]) {
+    test(
+      'a failed resume preserves progress on early exit (seekable $seekable)',
+      () async {
+        await p.start();
+        feed.report(15000);
+        await p.open(0);
+        expect(feed.starts.last, const Duration(seconds: 15));
+        feed.report(0, seekable: seekable);
+        expect(p.canSeek, seekable);
+        expect(p.canMark, seekable);
+        expect(p.resumedAt, 0);
+        expect(p.missedResume, 15000);
+        feed.report(1500, seekable: seekable);
+        p.pause();
+        expect(history.records[movie.id]?.positionMs, 15000);
+        await p.open(0);
+        expect(feed.starts.last, const Duration(seconds: 15));
+        feed.report(15043);
+        expect(p.resumedAt, 15000);
+        expect(p.missedResume, 0);
+        expect(history.records[movie.id]?.positionMs, 15043);
+      },
+    );
+  }
+
+  test('a deliberate restart or seek replaces a missed bookmark', () async {
+    await p.start();
+    feed.report(12000);
+    await p.open(0);
+    feed.report(1000, seekable: false);
+    p.seek(34000);
+    expect(feed.seeks, isEmpty);
+    expect(await p.markPoint(SectionPoint.a), MarkOutcome.cancelled);
+    feed.report(13000, seekable: false);
+    p.pause();
+    expect(history.records[movie.id]?.positionMs, 13000);
+    await p.open(0);
+    feed.report(0);
+    p.seek(2500);
+    expect(history.records[movie.id]?.positionMs, 2500);
+    await p.open(0, fromStart: true);
+    feed.report(1000);
+    expect(history.records[movie.id]?.positionMs, 1000);
+  });
+
+  test(
+    'speed lock restores the prior preset and paused intent on unlock',
+    () async {
+      await p.start();
+      feed.report(5000);
+      feed.setSpeed(1.5);
+      p.pause();
+      p.beginHold();
+      expect(feed.speed, 2);
+      p.changeHoldSpeed(.1);
+      p.toggleSpeedLock();
+      p.endHold();
+      expect(feed.speed, .1);
+      expect(p.speedLocked, isTrue);
+      expect(p.holding, isFalse);
+      expect(p.intended, isTrue);
+      p.beginHold();
+      expect(feed.speed, .1);
+      p.changeHoldSpeed(4);
+      expect(feed.speed, 4);
+      p.toggleSpeedLock();
+      p.endHold();
+      expect(p.intended, isFalse);
+      expect(p.speedLocked, isFalse);
+      expect(feed.speed, 1.5);
+    },
+  );
+
+  test(
+    'a speed lock cannot leak through pause, focus, end or queue changes',
+    () async {
+      await p.start();
+      feed.report(4000);
+      void lock() {
+        p.beginHold();
+        p.changeHoldSpeed(4);
+        p.toggleSpeedLock();
+        p.endHold();
+        expect(p.speedLocked, isTrue);
+      }
+
+      lock();
+      p.pause();
+      expect(p.speedLocked, isFalse);
+      lock();
+      // The native controller may see the focus change first.
+      feed.endFastForward();
+      p.didChangeAppLifecycleState(AppLifecycleState.inactive);
+      expect(p.speedLocked, isFalse);
+      expect(p.intended, isFalse);
+      p.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      p.playPause();
+      lock();
+      await p.open(1);
+      feed.report(4000);
+      expect(p.speedLocked, isFalse);
+      expect(feed.speed, 1);
+      lock();
+      feed.report(32000, length: 32000, phase: FeedPhase.ended);
+      expect(p.speedLocked, isFalse);
+      await flush();
+      expect(p.index, 2);
+      expect(feed.speed, 1);
+    },
+  );
 
   test(
     'Identical checkpoints are coalesced but reopening counts as a new view',

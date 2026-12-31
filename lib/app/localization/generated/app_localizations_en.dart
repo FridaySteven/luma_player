@@ -354,6 +354,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remove => 'Remove';
 
   @override
+  String get deleteVideo => 'Delete video';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String deleteVideosTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count videos?',
+      one: 'Delete video?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteOriginals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'These videos will be deleted from your device library and may also be removed from synced devices.',
+      one:
+          'This video will be deleted from your device library and may also be removed from synced devices.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteCopies =>
+      'Only the selected copies in Luma will be removed. The originals in Files will stay where they are.';
+
+  @override
+  String get deleteMixed =>
+      'Originals will be deleted from your device library and may also be removed from synced devices. For imports, only the copies in Luma will be removed.';
+
+  @override
+  String selectionCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get deletingVideos => 'Deleting…';
+
+  @override
   String get emptyTitle => 'No videos yet';
 
   @override
@@ -408,7 +454,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failedSettings => 'Open device settings to manage video access.';
 
   @override
-  String get failedRemove => 'The copy changed or is no longer available.';
+  String get failedRemove =>
+      'Some videos couldn’t be deleted. Check your access and try again.';
+
+  @override
+  String get deletedApproved => 'Only the videos you approved were deleted.';
 
   @override
   String get results => 'Results';
@@ -490,6 +540,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get options => 'Playback controls';
+
+  @override
+  String get playbackDiagnostics => 'Playback diagnostics';
+
+  @override
+  String get copyPlaybackReport => 'Copy report';
+
+  @override
+  String get reportCopied => 'Report copied';
+
+  @override
+  String get refreshPlaybackReport => 'Refresh report';
+
+  @override
+  String get reportCopyFailed =>
+      'Couldn’t copy. Select the text below to copy it manually.';
+
+  @override
+  String get reportPrivacy =>
+      'This report stays on your device until you share it. It excludes video names, paths and content.';
 
   @override
   String get speed => 'Playback speed';
@@ -721,10 +791,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seekGuide => 'Swipe left or right to seek';
 
   @override
-  String get doubleGuide => 'Double-tap either side to skip 5 seconds';
+  String get doubleGuide =>
+      'Double-tap either side to skip 5 seconds. Keep tapping to skip farther.';
 
   @override
-  String get holdGuide => 'Hold either side for 2× speed';
+  String get holdGuide =>
+      'Hold for 2×. Slide left or right to change speed. Slide down to lock or unlock.';
 
   @override
   String get zoomGuide => 'Pinch to zoom and drag with two fingers to move';
@@ -810,6 +882,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smallCopy => 'Lower-resolution copy';
+
+  @override
+  String get speedLocked => 'Playback speed locked';
+
+  @override
+  String resumeUnavailable(String time) {
+    return 'Couldn’t resume at $time';
+  }
 
   @override
   String resumed(String time) {

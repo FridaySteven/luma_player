@@ -688,6 +688,54 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get remove;
 
+  /// No description provided for @deleteVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete video'**
+  String get deleteVideo;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @deleteVideosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete video?} other{Delete {count} videos?}}'**
+  String deleteVideosTitle(int count);
+
+  /// No description provided for @deleteOriginals.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This video will be deleted from your device library and may also be removed from synced devices.} other{These videos will be deleted from your device library and may also be removed from synced devices.}}'**
+  String deleteOriginals(int count);
+
+  /// No description provided for @deleteCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the selected copies in Luma will be removed. The originals in Files will stay where they are.'**
+  String get deleteCopies;
+
+  /// No description provided for @deleteMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Originals will be deleted from your device library and may also be removed from synced devices. For imports, only the copies in Luma will be removed.'**
+  String get deleteMixed;
+
+  /// No description provided for @selectionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String selectionCount(int count);
+
+  /// No description provided for @deletingVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting…'**
+  String get deletingVideos;
+
   /// No description provided for @emptyTitle.
   ///
   /// In en, this message translates to:
@@ -793,8 +841,14 @@ abstract class AppLocalizations {
   /// No description provided for @failedRemove.
   ///
   /// In en, this message translates to:
-  /// **'The copy changed or is no longer available.'**
+  /// **'Some videos couldn’t be deleted. Check your access and try again.'**
   String get failedRemove;
+
+  /// No description provided for @deletedApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the videos you approved were deleted.'**
+  String get deletedApproved;
 
   /// No description provided for @results.
   ///
@@ -957,6 +1011,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Playback controls'**
   String get options;
+
+  /// No description provided for @playbackDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback diagnostics'**
+  String get playbackDiagnostics;
+
+  /// No description provided for @copyPlaybackReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy report'**
+  String get copyPlaybackReport;
+
+  /// No description provided for @reportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Report copied'**
+  String get reportCopied;
+
+  /// No description provided for @refreshPlaybackReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh report'**
+  String get refreshPlaybackReport;
+
+  /// No description provided for @reportCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t copy. Select the text below to copy it manually.'**
+  String get reportCopyFailed;
+
+  /// No description provided for @reportPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'This report stays on your device until you share it. It excludes video names, paths and content.'**
+  String get reportPrivacy;
 
   /// No description provided for @speed.
   ///
@@ -1399,13 +1489,13 @@ abstract class AppLocalizations {
   /// No description provided for @doubleGuide.
   ///
   /// In en, this message translates to:
-  /// **'Double-tap either side to skip 5 seconds'**
+  /// **'Double-tap either side to skip 5 seconds. Keep tapping to skip farther.'**
   String get doubleGuide;
 
   /// No description provided for @holdGuide.
   ///
   /// In en, this message translates to:
-  /// **'Hold either side for 2× speed'**
+  /// **'Hold for 2×. Slide left or right to change speed. Slide down to lock or unlock.'**
   String get holdGuide;
 
   /// No description provided for @zoomGuide.
@@ -1563,6 +1653,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lower-resolution copy'**
   String get smallCopy;
+
+  /// No description provided for @speedLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed locked'**
+  String get speedLocked;
+
+  /// No description provided for @resumeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t resume at {time}'**
+  String resumeUnavailable(String time);
 
   /// No description provided for @resumed.
   ///

@@ -51,6 +51,15 @@ void main() {
       await j.at(7000);
       await twice(.76);
       await j.at(12000);
+      for (final side in [.76, .23]) {
+        for (var i = 0; i < 5; i++) {
+          await tester.tapAt(j.point(side, .44));
+          await tester.pump(const Duration(milliseconds: 55));
+        }
+        await j.at(side > .5 ? 32000 : 12000);
+        expect(find.text(side > .5 ? '+20 s' : '−20 s'), findsOneWidget);
+        await j.wait(370);
+      }
       expect(p.intended, isFalse);
       // The return drag starts directly on the center play control.
       final from = j.point(.25, .5);
@@ -70,6 +79,8 @@ void main() {
       j.step('Tap, double tap ±5s and horizontal seeking verified');
 
       await j.control('speed', ms: 475);
+      expect(find.text('0.1×'), findsOneWidget);
+      expect(find.text('4×'), findsOneWidget);
       await j.label('1.25×');
       Future<void> checkBadge() async {
         final badge = j.key('fast-forward-badge');
@@ -131,6 +142,56 @@ void main() {
       await j.wait(400);
       j.step(
         'Temporary 2× on both sides restores play state and selected speed',
+      );
+
+      await j.seek(5000);
+      final anchor = j.point(.54, .37);
+      final swipe = await tester.startGesture(anchor);
+      await j.until(() => p.holding && p.frame.isPlaying, 'speed strip');
+      for (final step in [
+        (-36.0, .25),
+        (-70.0, .1),
+        (0.0, 2.0),
+        (34.0, 3.0),
+        (70.0, 4.0),
+      ]) {
+        await swipe.moveTo(anchor + Offset(step.$1, 0));
+        await tester.pump(const Duration(milliseconds: 80));
+        expect(p.feed.speed, step.$2);
+      }
+      await swipe.moveBy(const Offset(0, 76));
+      await swipe.up();
+      await j.until(
+        () =>
+            p.speedLocked &&
+            !p.holding &&
+            j.key('speed-lock-badge').evaluate().isNotEmpty,
+        'locked 4× with a visible badge',
+      );
+      expect(j.key('speed-lock-badge'), findsOneWidget);
+      expect(p.feed.speed, 4);
+      final lockedAt = p.frame.position;
+      await j.until(
+        () => p.frame.position > lockedAt + const Duration(seconds: 1),
+        'locked playback advances',
+      );
+      final unlock = await tester.startGesture(anchor);
+      await j.until(() => p.holding, 'hold the locked speed');
+      await unlock.moveBy(const Offset(0, 72));
+      await unlock.up();
+      await j.until(
+        () =>
+            !p.speedLocked &&
+            !p.intended &&
+            !p.frame.isPlaying &&
+            j.key('speed-lock-badge').evaluate().isEmpty,
+        'unlock restores pause',
+      );
+      expect(p.feed.speed, 1.25);
+      expect(j.key('speed-lock-badge'), findsNothing);
+      await j.show();
+      j.step(
+        'Five temporary rates, lock, unlock and rapid five-tap runs verified',
       );
 
       Future<void> two(double a, double b, double da, double db) async {

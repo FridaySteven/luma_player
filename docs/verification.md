@@ -2,9 +2,24 @@
 
 [Open the screen gallery and filterable results](index.html) · [Movie measurements](movie-playback.csv) · [Earlier feed measurements](playback.csv) · [Repeat the checks](testing.md)
 
+## Android 1.0.8
+
+The signed [universal APK](../releases/Luma-1.0.8-release.apk) uses version code 10 and [this player revision](https://github.com/FridaySteven/flutter_native_video_player/commit/12d9b4d86c73097291e4fc959d390c544a183179). The APK passed v2 and v3 signature checks, ZIP integrity checks and 16 KiB alignment checks for the APK and 64-bit libraries. The [SHA-256 checksum](../releases/Luma-1.0.8-release.apk.sha256) identifies the tested file.
+
+Both in-place upgrades retained the app identity, video permission and bookmark. The installed APK matched the signed build byte for byte.
+
+| Android ARM64 emulator | Previous version | Test video | Saved position | First frame |
+| --- | --- | --- | --- | --- |
+| Android 11, API 30 | 1.0.8-diagnostic, build 9 | 720p HEVC/AAC fragmented MP4 | 01:09.112 | 01:09.112 |
+| Android 16, API 36, 16 KiB pages | 1.0.4, build 5 | H.264/AAC MP4 | 00:04.365 | 00:04.365 |
+
+The generated HEVC recording had 104 fragments, no seek table and video frame timing stored in `trex`. Android rebuilt 104 seek points, played the original tracks, and rendered a new frame after both a timeline drag and a horizontal swipe. The source checksum stayed unchanged. The first run dropped ten frames while a second emulator was active. A cold restart with one emulator restored the same bookmark and rendered 332 frames with zero drops over the observed 11 seconds. These measurements do not predict playback speed on a phone.
+
+The release displayed the installed version in **Playback diagnostics**. On Android 16, an integration test compared the displayed report with the clipboard for five cases covering linear playback, a missed resume, rebuilt and native indexes, and a rejected file. The single-keyframe fixture kept seeking disabled. The corrupt fixture reported a playback failure. Neither case counted as a successful seek.
+
 ## Android 1.0.4
 
-The signed [Luma 1.0.4 APK](../releases/Luma-1.0.4-release.apk) uses version code 5. It passed APK signature v2 and v3 verification, 16 KiB alignment checks and an in-place upgrade from 1.0.3 on an API 36 Android emulator. The upgrade retained the app identity and video permission. The [checksum](../releases/Luma-1.0.4-release.apk.sha256) identifies the exact file.
+The signed [Luma 1.0.4 APK](https://github.com/FridaySteven/luma_player/releases/download/v1.0.4/Luma-1.0.4-release.apk) uses version code 5. It passed APK signature v2 and v3 verification, 16 KiB alignment checks and an in-place upgrade from 1.0.3 on an API 36 Android emulator. The upgrade retained the app identity and video permission. The [checksum](https://github.com/FridaySteven/luma_player/releases/download/v1.0.4/Luma-1.0.4-release.apk.sha256) identifies the exact file.
 
 Release checks covered 4K60 Matroska playback and seeking, a 4K transport stream, WMV on-demand conversion, a mislabeled MP4 and a padded H.264 picture with edge markers. The player package documents its separate [Android and iOS checks](https://github.com/FridaySteven/flutter_native_video_player/blob/5d5766fe6a3df5472b218f8e00d85cf510c7c70c/docs/local-movies.md) and [80-file results](https://github.com/FridaySteven/flutter_native_video_player/blob/5d5766fe6a3df5472b218f8e00d85cf510c7c70c/docs/local-movies.csv). Devices and decoder capabilities vary. These checks used virtual devices.
 

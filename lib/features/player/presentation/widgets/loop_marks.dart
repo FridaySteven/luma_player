@@ -50,39 +50,49 @@ final class LoopMarks extends StatelessWidget {
     Widget mark(SectionPoint point) {
       final selected = pending?.point == point;
       final a = point == SectionPoint.a;
-      return Expanded(
-        child: button(
-          key: 'mark-${point.name}',
-          action: enabled ? () => onMark(point) : null,
-          label: a ? s.abMarkA : s.abMarkB,
-          selected: selected,
-          value: selected ? preciseTimeLabel(pending!.ms) : null,
-          child: Container(
-            height: 28,
-            width: 42,
-            decoration: BoxDecoration(
-              color: selected ? AppColors.primary : null,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            alignment: Alignment.center,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                a ? 'A' : 'B',
-                style: TextStyle(
-                  height: 1.1,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: !enabled
-                      ? Colors.white38
-                      : selected
-                      ? AppColors.ink
-                      : Colors.white,
-                ),
+      final target = button(
+        key: 'mark-${point.name}',
+        action: enabled ? () => onMark(point) : null,
+        label: a ? s.abMarkA : s.abMarkB,
+        selected: selected,
+        value: selected ? preciseTimeLabel(pending!.ms) : null,
+        child: Container(
+          height: 28,
+          width: 42,
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primary : null,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          alignment: Alignment.center,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              a ? 'A' : 'B',
+              style: TextStyle(
+                height: 1.1,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: !enabled
+                    ? Colors.white38
+                    : selected
+                    ? AppColors.ink
+                    : Colors.white,
               ),
             ),
           ),
         ),
+      );
+      final report = player.diagnostics;
+      return Expanded(
+        child: report == null || enabled
+            ? target
+            : Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: (_) => report.action(
+                  a ? PlaybackAction.markA : PlaybackAction.markB,
+                ),
+                child: target,
+              ),
       );
     }
 

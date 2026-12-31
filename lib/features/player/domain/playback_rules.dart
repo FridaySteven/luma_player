@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 enum QueueRepeat { off, single, all }
 
+const holdSpeeds = [.1, .25, 2.0, 3.0, 4.0];
+
 /// App-wide choices. A–B marks and temporary speed are local to a session.
 abstract interface class PlaybackPreferences {
   bool get muted;

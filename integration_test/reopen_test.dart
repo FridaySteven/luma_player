@@ -134,6 +134,17 @@ void main() {
         expect(await copy.exists(), isFalse);
         expect((await getIt<ViewingHistory>().read()).containsKey(id), isFalse);
         await j.sorted();
+        // Extra recordings can put the reference tile outside the lazy
+        // list's build range after the imported video disappears.
+        final reference = j.tile(j.item('Island from Above'));
+        if (reference.evaluate().isEmpty) {
+          await t.scrollUntilVisible(
+            reference,
+            260,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await j.wait(240);
+        }
         await j.open('Island from Above');
         expect(j.player.feed.muted, isFalse);
         expect(j.player.repeat, QueueRepeat.off);
@@ -205,6 +216,7 @@ Future<void> _checkTracks(Journey j) async {
 Future<void> _checkLongTimeline(Journey j, int savedMs) async {
   final p = j.player;
   expect(p.frame.usedAlternative, isFalse);
+  expect(p.canSeek, isTrue);
   expect(p.durationMs, closeTo(7326000, 100));
   expect(find.text('2:02:06'), findsWidgets);
   await j.seek(7320000);

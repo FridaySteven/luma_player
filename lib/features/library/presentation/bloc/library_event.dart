@@ -33,9 +33,10 @@ final class ImportVideos extends LibraryEvent {
   const ImportVideos();
 }
 
-final class RemoveImport extends LibraryEvent {
-  const RemoveImport(this.video);
-  final LocalVideo video;
+final class DeleteVideos extends LibraryEvent {
+  DeleteVideos(Iterable<LocalVideo> selection)
+    : videos = List.unmodifiable(selection);
+  final List<LocalVideo> videos;
 }
 
 final class ForgetPosition extends LibraryEvent {

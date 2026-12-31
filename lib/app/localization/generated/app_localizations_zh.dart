@@ -329,6 +329,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get remove => '移除';
 
   @override
+  String get deleteVideo => '删除视频';
+
+  @override
+  String get delete => '删除';
+
+  @override
+  String deleteVideosTitle(int count) {
+    return '删除 $count 个视频？';
+  }
+
+  @override
+  String deleteOriginals(int count) {
+    return '所选的 $count 个视频将从设备图库中删除，也可能从同步的设备上删除。';
+  }
+
+  @override
+  String get deleteCopies => '仅移除 Luma 中选中的副本，原文件不受影响。';
+
+  @override
+  String get deleteMixed => '图库中的原视频将被删除，也可能从同步的设备上删除。对于导入的视频，仅移除 Luma 中的副本。';
+
+  @override
+  String selectionCount(int count) {
+    return '已选 $count 项';
+  }
+
+  @override
+  String get deletingVideos => '正在删除…';
+
+  @override
   String get emptyTitle => '暂无视频';
 
   @override
@@ -380,7 +410,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get failedSettings => '请在设备设置中管理视频访问权限。';
 
   @override
-  String get failedRemove => '副本已更改或不可用。';
+  String get failedRemove => '部分视频无法删除，请检查访问权限后重试。';
+
+  @override
+  String get deletedApproved => '仅删除了您已确认的视频。';
 
   @override
   String get results => '搜索结果';
@@ -462,6 +495,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get options => '播放控制';
+
+  @override
+  String get playbackDiagnostics => '播放诊断';
+
+  @override
+  String get copyPlaybackReport => '复制报告';
+
+  @override
+  String get reportCopied => '报告已复制';
+
+  @override
+  String get refreshPlaybackReport => '刷新报告';
+
+  @override
+  String get reportCopyFailed => '复制失败。请选中下方文字手动复制。';
+
+  @override
+  String get reportPrivacy => '报告仅保存在本机，除非您主动分享。报告不含视频名称、文件路径或视频内容。';
 
   @override
   String get speed => '播放速度';
@@ -689,10 +740,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get seekGuide => '左右滑动调整进度';
 
   @override
-  String get doubleGuide => '双击左右两侧快退或快进 5 秒';
+  String get doubleGuide => '双击左侧或右侧快退或快进 5 秒，继续点击可连续跳转。';
 
   @override
-  String get holdGuide => '长按屏幕任一侧以 2 倍速播放';
+  String get holdGuide => '长按以 2 倍速播放，左右滑动调速，下滑锁定或解锁倍速。';
 
   @override
   String get zoomGuide => '双指捏合缩放，双指拖动画面';
@@ -772,6 +823,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get smallCopy => '低分辨率副本';
+
+  @override
+  String get speedLocked => '倍速已锁定';
+
+  @override
+  String resumeUnavailable(String time) {
+    return '无法从 $time 继续播放';
+  }
 
   @override
   String resumed(String time) {

@@ -1,0 +1,3 @@
+<resources>
+    <bool name="luma_legacy_storage">false</bool>
+</resources>

@@ -14,6 +14,7 @@ final class VideoLibrary: NSObject, FlutterPlugin, PHPhotoLibraryChangeObserver 
     private var snapshot: PHFetchResult<PHAsset>?
     private var revision = 0
     private var observing = false
+    private var deleting = false
     private var pendingChange: DispatchWorkItem?
     private var selection: UUID?
     private var selectionResult: FlutterResult?
@@ -86,6 +87,7 @@ final class VideoLibrary: NSObject, FlutterPlugin, PHPhotoLibraryChangeObserver 
         switch call.method {
         case "access": reply(access)
         case "request": request(reply)
+        case "deleteVideos": deleteVideos(args, reply)
         case "settings":
             guard let url = URL(string: UIApplication.openSettingsURLString) else { reply(false); return }
             UIApplication.shared.open(url, options: [:]) { reply($0) }
@@ -135,6 +137,50 @@ final class VideoLibrary: NSObject, FlutterPlugin, PHPhotoLibraryChangeObserver 
             reply(nil)
         case "cancel": cancel(); reply(nil)
         default: reply(FlutterMethodNotImplemented)
+        }
+    }
+
+    /// Group the selected Photos videos in one system confirmation. Files
+    /// imports and incoming URLs are never valid Photos deletion targets.
+    private func deleteVideos(_ args: [String: Any], _ reply: @escaping FlutterResult) {
+        guard !deleting, access == "full" || access == "limited",
+              let rows = args["items"] as? [[String: Any]],
+              (1...2000).contains(rows.count) else { reply(Self.failed("access")); return }
+        let ids = rows.compactMap { $0["id"] as? String }
+        guard ids.count == rows.count, Set(ids).count == ids.count,
+              ids.allSatisfy({ $0.hasPrefix("ph:") && $0.count > 3 }) else {
+            reply(Self.failed("invalid"))
+            return
+        }
+        deleting = true
+        queue.async {
+            let assets = PHAsset.fetchAssets(withLocalIdentifiers: ids.map { String($0.dropFirst(3)) },
+                                             options: nil)
+            let expected = Dictionary(uniqueKeysWithValues: zip(ids, rows))
+            var valid = assets.count == rows.count
+            assets.enumerateObjects { asset, _, stop in
+                let id = "ph:" + asset.localIdentifier
+                guard asset.mediaType == .video, asset.canPerform(.delete),
+                      let updated = expected[id]?["modified"] as? NSNumber,
+                      updated.int64Value == Self.milliseconds(asset.modificationDate?.timeIntervalSince1970)
+                else { valid = false; stop.pointee = true; return }
+            }
+            guard valid else {
+                DispatchQueue.main.async {
+                    self.deleting = false
+                    reply(Self.failed("stale"))
+                }
+                return
+            }
+            PHPhotoLibrary.shared().performChanges {
+                PHAssetChangeRequest.deleteAssets(assets)
+            } completionHandler: { success, error in
+                DispatchQueue.main.async {
+                    self.deleting = false
+                    let cancelled = (error as? PHPhotosError)?.code == .userCancelled
+                    reply(["removed": success ? ids : [], "cancelled": cancelled] as [String: Any])
+                }
+            }
         }
     }
 

@@ -23,7 +23,9 @@ import '../../../library/presentation/widgets/video_tiles.dart';
 import '../../domain/playback_rules.dart';
 import '../level_controller.dart';
 import '../player_session.dart';
+import '../widgets/hold_speed_badge.dart';
 import '../widgets/level_feedback.dart';
+import '../widgets/playback_diagnostics_sheet.dart';
 import '../widgets/playback_times.dart';
 import '../widgets/player_chrome.dart';
 import '../widgets/player_tools.dart';
@@ -63,6 +65,7 @@ final class _PlayerPageState extends State<PlayerPage> {
   Uint8List? _preview;
   String? _note;
   int _noteSide = 0;
+  int _jumpMs = 0;
   ViewTransform _transform = const ViewTransform();
 
   @override
@@ -83,6 +86,7 @@ final class _PlayerPageState extends State<PlayerPage> {
         videos: const [],
         loop: false,
         mode: FeedPlaybackMode.movie,
+        collectDiagnostics: true,
         compatibility: _compatibility,
       ),
     );
@@ -122,17 +126,11 @@ final class _PlayerPageState extends State<PlayerPage> {
   void _leave() {
     if (_leaving) return;
     _leaving = true;
-    player.cancelMarkRead();
+    player.leave();
     _levels.release();
     _hideTimer?.cancel();
     _noteTimer?.cancel();
     _previewTimer?.cancel();
-    if (feed.preparation.value != null || feed.isStreamingMovie) {
-      // Revoke the job on Back, before the exit transition finishes.
-      player.stop();
-    } else {
-      player.pause();
-    }
     unawaited(_stayAwake(false));
     unawaited(_systemBars(false));
     final host = _host;
@@ -194,6 +192,12 @@ final class _PlayerPageState extends State<PlayerPage> {
       _announced = player.generation;
       if (player.resumedAt > 0) {
         _message(context.strings.resumed(watchTimeLabel(player.resumedAt)));
+      } else if (player.missedResume > 0) {
+        _message(
+          context.strings.resumeUnavailable(
+            watchTimeLabel(player.missedResume),
+          ),
+        );
       }
     }
     if (_lastPip != pip) _host.setFloating(pip);
@@ -283,10 +287,18 @@ final class _PlayerPageState extends State<PlayerPage> {
     _rearm();
   }
 
-  void _doubleSeek(int direction) {
+  void _doubleSeek(int steps) {
+    player.diagnostics?.action(PlaybackAction.doubleTap);
     if (!player.canSeek || _locked) return;
-    player.seek(player.positionMs + direction * 5000);
-    _message(direction < 0 ? '−5 s' : '+5 s', side: direction);
+    final direction = steps.sign;
+    final before = player.positionMs;
+    player.seek(before + direction * 5000);
+    if (steps.abs() == 1) _jumpMs = 0;
+    _jumpMs += (player.positionMs - before).abs();
+    final seconds = _jumpMs % 1000 == 0
+        ? '${_jumpMs ~/ 1000}'
+        : (_jumpMs / 1000).toStringAsFixed(1);
+    _message('${direction < 0 ? '−' : '+'}$seconds s', side: direction);
     _rearm();
   }
 
@@ -294,9 +306,12 @@ final class _PlayerPageState extends State<PlayerPage> {
     if (start && !_locked) {
       _hideTimer?.cancel();
       _levels.cancel();
+      _noteTimer?.cancel();
+      _note = null;
       player.beginHold();
     } else {
       player.endHold();
+      if (player.speedLocked) setState(() => _visible = false);
       _rearm();
     }
   }
@@ -390,6 +405,11 @@ final class _PlayerPageState extends State<PlayerPage> {
           );
       if (!mounted || selected == null || _leaving) return;
       switch (selected) {
+        case PlayerTool.diagnostics:
+          final report = player.diagnostics;
+          if (report != null && id == player.generation) {
+            await showPlaybackDiagnostics(context, report);
+          }
         case PlayerTool.softwareVideo:
           final enabled = !player.preferences.allowSoftwareVideo;
           _compatibility.allowSoftwareVideo = enabled;
@@ -409,6 +429,7 @@ final class _PlayerPageState extends State<PlayerPage> {
             if (mounted && id == player.generation) _message(s.noPip);
           }
         case PlayerTool.jump:
+          player.diagnostics?.action(PlaybackAction.jump);
           await jumpToTime(context, player);
         case PlayerTool.sleep:
           await sleepTools(context, player);
@@ -544,7 +565,7 @@ final class _PlayerPageState extends State<PlayerPage> {
             12,
             0,
             12,
-            feed.isFastForwarding
+            player.holding || (player.speedLocked && (!_visible || _locked))
                 ? 60
                 : _visible && !_locked
                 ? (low ? 109 : 178)
@@ -581,7 +602,6 @@ final class _PlayerPageState extends State<PlayerPage> {
 
   Widget _feedback(Size size) {
     final target = _target;
-    final holding = feed.isFastForwarding;
     final low = size.height < 450;
     final note = _note;
     if (target != null) {
@@ -608,19 +628,6 @@ final class _PlayerPageState extends State<PlayerPage> {
               '${timeLabel(target)}    ${diff < 0 ? '−' : '+'}${timeLabel(diff.abs())}',
             ),
           ],
-        ),
-      );
-    }
-    if (holding) {
-      return const SafeArea(
-        minimum: EdgeInsets.only(right: 12, bottom: 10),
-        child: Align(
-          alignment: Alignment.bottomRight,
-          child: _FeedbackPill(
-            '2×',
-            icon: LucideIcons.chevronsRight,
-            key: Key('fast-forward-badge'),
-          ),
         ),
       );
     }
@@ -672,7 +679,7 @@ final class _PlayerPageState extends State<PlayerPage> {
   @override
   Widget build(BuildContext context) {
     final pip = feed.isInPictureInPicture;
-    final controls = (_visible || player.failed) && !feed.isFastForwarding;
+    final controls = (_visible || player.failed) && !player.holding;
     return PopScope(
       canPop: !_locked && !pip,
       onPopInvokedWithResult: (didPop, result) {
@@ -777,8 +784,21 @@ final class _PlayerPageState extends State<PlayerPage> {
                             ),
                           ),
                           if (player.failed && !_locked)
-                            UnavailableVideo(player),
+                            UnavailableVideo(
+                              player,
+                              onDiagnostics: () =>
+                                  _tools(PlayerTool.diagnostics),
+                            ),
                           IgnorePointer(child: _feedback(viewport)),
+                          if (player.holding || player.speedLocked)
+                            IgnorePointer(
+                              child: HoldSpeedBadge(
+                                speed: feed.speed,
+                                expanded: player.holding,
+                                locked: player.speedLocked,
+                                controls: controls && !_locked,
+                              ),
+                            ),
                           LevelIndicator(_levels),
                         ],
                       ],
@@ -877,7 +897,7 @@ final class _Preparation extends StatelessWidget {
 }
 
 final class _FeedbackPill extends StatelessWidget {
-  const _FeedbackPill(this.label, {this.icon, super.key});
+  const _FeedbackPill(this.label, {this.icon});
   final String label;
   final IconData? icon;
   @override

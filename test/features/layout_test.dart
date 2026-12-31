@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:luma_player/app/localization/generated/app_localizations.dart';
 import 'package:luma_player/app/theme/app_theme.dart';
+import 'package:luma_player/core/widgets/app_checkbox.dart';
+import 'package:luma_player/core/widgets/app_confirmation_dialog.dart';
 import 'package:luma_player/core/widgets/orientation_host.dart';
 import 'package:luma_player/features/library/domain/local_video.dart';
 import 'package:luma_player/features/library/presentation/bloc/library_bloc.dart';
@@ -12,6 +14,7 @@ import 'package:luma_player/features/library/presentation/screens/library_page.d
 import 'package:luma_player/features/library/presentation/widgets/video_tiles.dart';
 import 'package:luma_player/features/player/domain/playback_rules.dart';
 import 'package:luma_player/features/player/presentation/level_controller.dart';
+import 'package:luma_player/features/player/presentation/widgets/hold_speed_badge.dart';
 import 'package:luma_player/features/player/presentation/widgets/player_chrome.dart';
 import 'package:luma_player/features/player/presentation/widgets/player_tools.dart';
 import 'package:luma_player/features/player/presentation/widgets/video_gestures.dart';
@@ -201,6 +204,10 @@ void main() {
       );
       await t.pumpAndSettle();
       final center = find.byKey(const Key('center-play'));
+      final material = find
+          .ancestor(of: center, matching: find.byType(Material))
+          .first;
+      expect(t.widget<Material>(material).color, Colors.transparent);
       expect(p.intended, isTrue);
       await t.tap(center);
       await t.pump(const Duration(milliseconds: 16));
@@ -240,11 +247,217 @@ void main() {
       }
       expect(jumps, [-1, 1]);
       expect(toggles, 0);
+      for (final x in [320.0, 40.0]) {
+        for (var i = 0; i < 6; i++) {
+          await t.tapAt(Offset(x, 370));
+          await t.pump(const Duration(milliseconds: 36));
+        }
+        await t.pump(const Duration(milliseconds: 340));
+      }
+      expect(jumps.skip(2), [1, 2, 3, 4, 5, -1, -2, -3, -4, -5]);
+      expect(toggles, 0);
       await t.tapAt(const Offset(35, 300));
       await t.pump(const Duration(milliseconds: 400));
       expect(toggles, 1);
     },
   );
+
+  testWidgets('hold changes speed, locks once, unlocks and never seeks', (
+    t,
+  ) async {
+    const window = _Window(
+      Size(320, 568),
+      1.8,
+      'en',
+      EdgeInsets.only(bottom: 26),
+    );
+    window.apply(t);
+    final levels = LevelController();
+    addTearDown(levels.dispose);
+    final feed = TestFeed()..setSpeed(1.5);
+    final p = session(feed: feed);
+    addTearDown(p.dispose);
+    await p.start();
+    feed.report(12000);
+    p.pause();
+    await t.pumpWidget(
+      window.wrap(
+        Scaffold(
+          body: ListenableBuilder(
+            listenable: p,
+            builder: (context, _) => VideoGestures(
+              levels: levels,
+              player: p,
+              locked: false,
+              onTap: () => fail('hold toggled controls'),
+              onDoubleSeek: (_) => fail('hold double-tapped'),
+              onHolding: (active) => active ? p.beginHold() : p.endHold(),
+              onScrub: (_, _) => fail('hold started a scrub'),
+              onTransform: (_) {},
+              transform: const ViewTransform(),
+              picture: window.size,
+              child: IgnorePointer(
+                child: !feed.isFastForwarding
+                    ? const SizedBox.expand()
+                    : HoldSpeedBadge(
+                        speed: feed.speed,
+                        expanded: p.holding,
+                        locked: p.speedLocked,
+                        controls: false,
+                      ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    const start = Offset(150, 220);
+    Future<TestGesture> press() async {
+      final gesture = await t.startGesture(start);
+      await t.pump(const Duration(milliseconds: 600));
+      return gesture;
+    }
+
+    final hand = await press();
+    expect(feed.speed, 2);
+    expect(p.intended, isTrue);
+    expect(find.text('0.1×'), findsOneWidget);
+    expect(find.text('4×'), findsOneWidget);
+    final badge = find.byKey(const Key('fast-forward-badge'));
+    expect(t.getBottomRight(badge).dy, closeTo(568 - 26, 1));
+    for (final step in [
+      (-36.0, .25),
+      (-75.0, .1),
+      (0.0, 2.0),
+      (38.0, 3.0),
+      (71.0, 4.0),
+    ]) {
+      await hand.moveTo(start + Offset(step.$1, 0));
+      await t.pump();
+      expect(feed.speed, step.$2);
+    }
+    await hand.moveBy(const Offset(0, 60));
+    await hand.moveBy(const Offset(0, 70));
+    await hand.up();
+    await t.pump();
+    expect(p.speedLocked, isTrue);
+    expect(find.byKey(const Key('speed-lock-badge')), findsOneWidget);
+    expect(find.text('4×'), findsOneWidget);
+    expect(find.text('2×'), findsNothing);
+    final unlock = await press();
+    await unlock.moveBy(const Offset(0, 64));
+    await unlock.up();
+    await t.pump();
+    expect(p.speedLocked, isFalse);
+    expect(feed.speed, 1.5);
+    expect(p.intended, isFalse);
+    expect(badge, findsNothing);
+    final cancelled = await press();
+    await cancelled.moveBy(const Offset(0, 60));
+    await cancelled.cancel();
+    await t.pump();
+    expect(p.speedLocked, isFalse);
+    expect(feed.speed, 1.5);
+    expect(levels.value, isNull);
+    expect(feed.seeks, isEmpty);
+    expect(t.takeException(), isNull);
+  });
+
+  for (final view in LibraryView.values) {
+    testWidgets('confirm, cancel and batch delete from $view', (t) async {
+      const window = _Window(Size(375, 812), 1, 'en');
+      window.apply(t);
+      final library = MemoryLibrary();
+      final history = MemoryHistory()..view = view;
+      final bloc = LibraryBloc(library, history);
+      addTearDown(bloc.close);
+      addTearDown(library.changed.close);
+      await t.pumpWidget(
+        window.wrap(
+          BlocProvider.value(value: bloc, child: const LibraryViewBody()),
+        ),
+      );
+      await t.pumpAndSettle();
+      Finder key(String value) => find.byKey(Key(value));
+      Future<void> tap(Finder target) async {
+        await t.tap(target);
+        await t.pumpAndSettle();
+      }
+
+      await tap(key('options-${movie.id}'));
+      await tap(find.text('Delete video'));
+      expect(find.byType(AppConfirmationDialog), findsOneWidget);
+      expect(find.textContaining(movie.name), findsOneWidget);
+      expect(library.deletions, isEmpty);
+      await tap(find.text('Cancel'));
+      expect(library.deletions, isEmpty);
+      await t.longPress(key('video-${movie.id}'));
+      await t.pumpAndSettle();
+      expect(find.byType(AppCheckbox), findsNWidgets(4));
+      expect(find.text('1 selected'), findsOneWidget);
+      for (final video in [movie, other]) {
+        final row = find.bySemanticsLabel(RegExp(RegExp.escape(video.title)));
+        expect(
+          t.getSemantics(row),
+          isSemantics(
+            isButton: true,
+            isSelected: video == movie,
+            hasTapAction: true,
+          ),
+        );
+      }
+      await tap(key('select-${other.id}'));
+      expect(find.text('2 selected'), findsOneWidget);
+      await tap(key('delete-selection'));
+      expect(find.text('Delete 2 videos?'), findsOneWidget);
+      await tap(find.text('Cancel'));
+      expect(library.deletions, isEmpty);
+      expect(find.text('2 selected'), findsOneWidget);
+      await tap(key('delete-selection'));
+      await tap(find.text('Delete'));
+      expect(library.deletions.single, unorderedEquals([movie, other]));
+      expect(library.videos, [silent]);
+      expect(key('delete-selection'), findsNothing);
+      await tap(key('options-${silent.id}'));
+      await tap(find.text('Delete video'));
+      await tap(find.text('Delete'));
+      expect(library.deletions.last, [silent]);
+      expect(find.text('No videos yet'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+  }
+
+  testWidgets('selection follows filtered results and Back restores search', (
+    t,
+  ) async {
+    const window = _Window(Size(320, 568), 1.3, 'en');
+    window.apply(t);
+    final library = MemoryLibrary();
+    final bloc = LibraryBloc(library, MemoryHistory());
+    addTearDown(bloc.close);
+    addTearDown(library.changed.close);
+    await t.pumpWidget(
+      window.wrap(
+        BlocProvider.value(value: bloc, child: const LibraryViewBody()),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Search videos'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(EditableText), 'o');
+    await t.pumpAndSettle();
+    await t.longPress(find.byKey(Key('video-${other.id}')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('select-all-videos')));
+    await t.pumpAndSettle();
+    expect(find.text('2 selected'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.byType(AppCheckbox), findsNothing);
+    expect(bloc.state.query, 'o');
+    expect(library.deletions, isEmpty);
+    expect(t.takeException(), isNull);
+  });
 
   for (final window in [
     const _Window(Size(320, 568), 1.5, 'en'),

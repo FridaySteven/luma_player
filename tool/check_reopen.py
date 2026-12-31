@@ -15,8 +15,12 @@ def main():
     parser.add_argument("target")
     parser.add_argument("--long-video", action="store_true",
                         help="Exercise a two-hour timeline instead of embedded tracks")
+    parser.add_argument("--unindexed", action="store_true",
+                        help="Use a two-hour fragmented MP4 without a segment index or seek trailer")
     parser.add_argument("--ffmpeg", default="ffmpeg")
     args = parser.parse_args()
+    if args.unindexed:
+        args.long_video = True
     try:
         platform = virtual(args.target)
     except (ValueError, subprocess.SubprocessError) as err:
@@ -28,15 +32,16 @@ def main():
         folder = Path(temporary)
         staged = folder / name
         if args.long_video:
-            # Change the pattern every GOP. Keep the full 24 fps timeline,
-            # sample index, audio duration and keyframes in a small file.
+            # Both long fixtures contain the same pictures and sound.
+            flags = ("+frag_keyframe+empty_moov+default_base_moof+skip_trailer"
+                     if args.unindexed else "+faststart")
             subprocess.run([args.ffmpeg, "-nostdin", "-loglevel", "error",
                             "-f", "lavfi", "-i", "testsrc2=s=160x90:r=1/2:d=7326",
                             "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
                             "-t", "7326", "-vf", "fps=24", "-c:v", "libx264",
                             "-threads", "2", "-preset", "ultrafast", "-crf", "34",
                             "-g", "48", "-sc_threshold", "0", "-pix_fmt", "yuv420p",
-                            "-c:a", "aac", "-b:a", "24k", "-movflags", "+faststart",
+                            "-c:a", "aac", "-b:a", "24k", "-movflags", flags,
                             str(staged)], check=True, timeout=180)
         else:
             staged.write_bytes(movie.read_bytes())

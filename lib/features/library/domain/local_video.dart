@@ -43,6 +43,12 @@ final class LocalVideo {
 
   String get cacheKey => '$id:$modifiedMs';
   bool get imported => path != null;
+  bool sameFile(LocalVideo other) =>
+      id == other.id &&
+      path == other.path &&
+      name == other.name &&
+      modifiedMs == other.modifiedMs &&
+      bytes == other.bytes;
   int get _dot => name.lastIndexOf('.');
   String get title =>
       _dot > 0 && _dot < name.length - 1 ? name.substring(0, _dot) : name;
@@ -108,6 +114,10 @@ abstract interface class IncomingVideoSource implements VideoLibrary {
   Future<LocalVideo?> takeViewRequest();
 }
 
+/// A system prompt can be declined after an older OS removed some items.
+/// Only identifiers confirmed removed may lose their watch history.
+typedef DeletionResult = ({Set<String> removed, bool cancelled});
+
 abstract interface class VideoLibrary {
   Stream<void> get changes;
   Future<LibraryAccess> access({bool request = false});
@@ -115,6 +125,7 @@ abstract interface class VideoLibrary {
   Stream<LibraryBatch> scan(LibraryAccess access);
   Future<int> importVideos();
   Future<void> removeImport(LocalVideo video);
+  Future<DeletionResult> deleteVideos(List<LocalVideo> videos);
   Future<Uint8List?> thumbnail(LocalVideo video, {bool large = false});
 
   /// Returns an existing cover without scheduling a second media decoder.
@@ -133,6 +144,7 @@ abstract interface class ViewingHistory {
   Future<Map<String, WatchPoint>> read();
   Future<void> save(String id, WatchPoint point);
   Future<void> forget(String id);
+  Future<void> forgetAll(Set<String> ids);
   LibraryView get view;
   LibraryOrder get order;
   Future<void> setView(LibraryView view);

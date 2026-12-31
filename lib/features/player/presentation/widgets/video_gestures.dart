@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
@@ -67,6 +69,8 @@ final class VideoGestures extends StatefulWidget {
   final bool locked;
   final VoidCallback onTap;
   final Widget child;
+
+  /// Signed number of five-second steps in the current run of quick taps.
   final ValueChanged<int> onDoubleSeek;
   final ValueChanged<bool> onHolding;
   final void Function(int? target, bool commit) onScrub;
@@ -87,11 +91,66 @@ final class _VideoGesturesState extends State<VideoGestures> {
   int? _target;
   DeviceLevel? _level;
   int _generation = -1;
-  double _tapX = 0;
+  Timer? _tapWindow;
+  Offset? _previousTap;
+  int _tapCount = 0;
+  Offset _holdAnchor = Offset.zero;
+  bool _lockToggled = false;
   bool _holding = false;
   bool _wasMulti = false;
   int _fingers = 0;
   int _peakFingers = 0;
+
+  void _resetTaps() {
+    _tapWindow?.cancel();
+    _previousTap = null;
+    _tapCount = 0;
+  }
+
+  @override
+  void dispose() {
+    _resetTaps();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(VideoGestures oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.locked != widget.locked ||
+        oldWidget.player != widget.player ||
+        !widget.player.foreground) {
+      _resetTaps();
+    }
+  }
+
+  // Only a single picture tap waits. Once a pair is recognized, every
+  // additional nearby tap advances one step immediately, even before the
+  // previous seek has returned a picture.
+  void _tap(Offset at, double width) {
+    if (_peakFingers > 1 || _holding) return;
+    if (widget.locked || !widget.player.canSeek) {
+      if (_tapCount < 2) widget.onTap();
+      _resetTaps();
+      return;
+    }
+    if (!_current) return;
+    final left = at.dx < width / 2;
+    final previous = _previousTap;
+    if (previous != null &&
+        ((previous.dx < width / 2) != left ||
+            (at - previous).distance > kDoubleTapSlop)) {
+      _resetTaps();
+    }
+    _previousTap = at;
+    _tapWindow?.cancel();
+    _tapCount++;
+    if (_tapCount >= 2) widget.onDoubleSeek((left ? -1 : 1) * (_tapCount - 1));
+    _tapWindow = Timer(kDoubleTapTimeout, () {
+      final single = _tapCount == 1;
+      _resetTaps();
+      if (single && mounted && _current && _fingers == 0) widget.onTap();
+    });
+  }
 
   void _pointerDown(PointerDownEvent event) {
     _fingers++;
@@ -107,8 +166,9 @@ final class _VideoGesturesState extends State<VideoGestures> {
     } else {
       _peakFingers = math.max(_peakFingers, _fingers);
       _wasMulti = true;
+      _resetTaps();
       _cancelDrag();
-      _release();
+      _release(cancel: true);
     }
   }
 
@@ -119,14 +179,48 @@ final class _VideoGesturesState extends State<VideoGestures> {
     _target = null;
   }
 
-  void _release() {
+  void _release({bool cancel = false}) {
     if (!_holding) return;
     _holding = false;
+    if (!widget.player.active || widget.player.generation != _generation) {
+      return;
+    }
+    if (cancel) widget.player.endHold(cancel: true);
     widget.onHolding(false);
+  }
+
+  void _moveHold(LongPressMoveUpdateDetails details) {
+    final player = widget.player;
+    if (!_holding ||
+        !_current ||
+        _wasMulti ||
+        !player.holding ||
+        _lockToggled) {
+      return;
+    }
+    final delta = details.localPosition - _holdAnchor;
+    if (delta.dy >= 48 && delta.dy > delta.dx.abs()) {
+      _lockToggled = true;
+      player.toggleSpeedLock();
+      return;
+    }
+    const step = 32.0;
+    final steps = (delta.dx / step).truncate();
+    if (steps == 0 || delta.dx.abs() < delta.dy.abs()) return;
+    final index = holdSpeeds.indexOf(player.feed.speed);
+    final next = (index + steps).clamp(0, holdSpeeds.length - 1);
+    player.changeHoldSpeed(holdSpeeds[next]);
+    // Consume complete steps so reversing direction works without retracing
+    // a long swipe. The next downward movement locks this selected rate.
+    _holdAnchor = Offset(
+      _holdAnchor.dx + steps * step,
+      details.localPosition.dy,
+    );
   }
 
   bool get _current =>
       !widget.locked &&
+      widget.player.active &&
       widget.player.foreground &&
       !widget.player.feed.isInPictureInPicture &&
       widget.player.generation == _generation;
@@ -171,6 +265,9 @@ final class _VideoGesturesState extends State<VideoGestures> {
       widget.levels.move(level, -diff.dy / (size.height * .65));
       return;
     }
+    if (_target == null) {
+      widget.player.diagnostics?.action(PlaybackAction.swipe);
+    }
     if (!widget.player.canSeek) return;
     _target = swipePosition(
       startMs: _start,
@@ -206,9 +303,10 @@ final class _VideoGesturesState extends State<VideoGestures> {
         },
         onPointerCancel: (_) {
           _fingers = math.max(0, _fingers - 1);
+          _resetTaps();
+          _release(cancel: true);
           _generation = -1;
           _cancelDrag();
-          _release();
         },
         child: Semantics(
           container: true,
@@ -230,18 +328,23 @@ final class _VideoGesturesState extends State<VideoGestures> {
             excludeFromSemantics: true,
             onLongPressStart: widget.locked
                 ? null
-                : (_) {
+                : (details) {
                     if (!_current || _peakFingers > 1 || !widget.player.ready) {
                       return;
                     }
+                    _resetTaps();
+                    _holdAnchor = details.localPosition;
+                    _lockToggled = false;
                     _holding = true;
                     widget.onHolding(true);
                   },
+            onLongPressMoveUpdate: widget.locked ? null : _moveHold,
             onLongPressEnd: widget.locked ? null : (_) => _release(),
-            onLongPressCancel: _release,
+            onLongPressCancel: () => _release(cancel: true),
             onScaleStart: widget.locked
                 ? null
                 : (d) {
+                    _resetTaps();
                     if (d.pointerCount >= 2) {
                       _initial = widget.transform;
                       _initialScale = 1;
@@ -252,30 +355,14 @@ final class _VideoGesturesState extends State<VideoGestures> {
                 ? null
                 : (d) => _update(d, box.biggest),
             onScaleEnd: widget.locked ? null : (_) => _finish(),
-            // A double-tap recognizer holds the first tap for its timeout.
-            // Put picture taps behind the center control so its InkWell can
-            // react on release. Keep drag, pinch and hold above both targets.
+            // Keep the center control immediate and out of picture tap runs.
             child: Stack(
               fit: StackFit.expand,
               children: [
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   excludeFromSemantics: true,
-                  onTap: () {
-                    if (_peakFingers <= 1) widget.onTap();
-                  },
-                  onDoubleTapDown: widget.locked
-                      ? null
-                      : (d) => _tapX = d.localPosition.dx,
-                  onDoubleTap: widget.locked
-                      ? null
-                      : () {
-                          if (_current && _peakFingers <= 1) {
-                            widget.onDoubleSeek(
-                              _tapX < box.maxWidth / 2 ? -1 : 1,
-                            );
-                          }
-                        },
+                  onTapUp: (d) => _tap(d.localPosition, box.maxWidth),
                 ),
                 widget.child,
               ],

@@ -57,8 +57,15 @@ final class LocalViewingHistory implements ViewingHistory {
   });
 
   @override
-  Future<void> forget(String id) => _run((db) async {
-    await db.delete('watch', where: 'id = ?', whereArgs: [id]);
+  Future<void> forget(String id) => forgetAll({id});
+
+  @override
+  Future<void> forgetAll(Set<String> ids) => _run((db) async {
+    final batch = db.batch();
+    for (final id in ids) {
+      batch.delete('watch', where: 'id = ?', whereArgs: [id]);
+    }
+    await batch.commit(noResult: true);
   });
 
   @override

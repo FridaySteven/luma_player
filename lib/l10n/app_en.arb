@@ -195,6 +195,35 @@
   "removeCopy": "Remove imported copy",
   "removeMessage": "Only the copy stored in Luma will be removed. The original stays in Files.",
   "remove": "Remove",
+  "deleteVideo": "Delete video",
+  "delete": "Delete",
+  "deleteVideosTitle": "{count, plural, =1{Delete video?} other{Delete {count} videos?}}",
+  "@deleteVideosTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteOriginals": "{count, plural, =1{This video will be deleted from your device library and may also be removed from synced devices.} other{These videos will be deleted from your device library and may also be removed from synced devices.}}",
+  "@deleteOriginals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteCopies": "Only the selected copies in Luma will be removed. The originals in Files will stay where they are.",
+  "deleteMixed": "Originals will be deleted from your device library and may also be removed from synced devices. For imports, only the copies in Luma will be removed.",
+  "selectionCount": "{count} selected",
+  "@selectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deletingVideos": "Deleting…",
   "emptyTitle": "No videos yet",
   "emptyInfo": "Videos saved on this device will appear here. You can also import a video from Files.",
   "allowTitle": "Your videos, in one place",
@@ -212,7 +241,8 @@
   "failedImport": "Some files couldn’t be imported. Check storage and try again.",
   "failedHistory": "Couldn’t save or load watch progress.",
   "failedSettings": "Open device settings to manage video access.",
-  "failedRemove": "The copy changed or is no longer available.",
+  "failedRemove": "Some videos couldn’t be deleted. Check your access and try again.",
+  "deletedApproved": "Only the videos you approved were deleted.",
   "results": "Results",
   "duration": "Duration",
   "resolution": "Resolution",
@@ -240,6 +270,12 @@
   "position": "Playback position",
   "more": "More controls",
   "options": "Playback controls",
+  "playbackDiagnostics": "Playback diagnostics",
+  "copyPlaybackReport": "Copy report",
+  "reportCopied": "Report copied",
+  "refreshPlaybackReport": "Refresh report",
+  "reportCopyFailed": "Couldn’t copy. Select the text below to copy it manually.",
+  "reportPrivacy": "This report stays on your device until you share it. It excludes video names, paths and content.",
   "speed": "Playback speed",
   "normal": "Normal",
   "repeat": "Repeat",
@@ -334,8 +370,8 @@
   "gestures": "Gesture guide",
   "tapGuide": "Tap to show or hide controls",
   "seekGuide": "Swipe left or right to seek",
-  "doubleGuide": "Double-tap either side to skip 5 seconds",
-  "holdGuide": "Hold either side for 2× speed",
+  "doubleGuide": "Double-tap either side to skip 5 seconds. Keep tapping to skip farther.",
+  "holdGuide": "Hold for 2×. Slide left or right to change speed. Slide down to lock or unlock.",
   "zoomGuide": "Pinch to zoom and drag with two fingers to move",
   "backFive": "Back 5 seconds",
   "forwardFive": "Forward 5 seconds",
@@ -362,6 +398,15 @@
   "compatibility": "Compatibility copy",
   "remux": "Repackaged video",
   "smallCopy": "Lower-resolution copy",
+  "speedLocked": "Playback speed locked",
+  "resumeUnavailable": "Couldn’t resume at {time}",
+  "@resumeUnavailable": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "resumed": "Resumed at {time}",
   "@resumed": {
     "placeholders": {

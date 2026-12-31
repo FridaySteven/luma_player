@@ -28,7 +28,7 @@ import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 
-/** Read-only MediaStore access. A cursor is only used on its serial executor. */
+/** A read-only library scan and a separate, user-confirmed deletion request. */
 class VideoLibrary(private val activity: Activity, messenger: BinaryMessenger) {
     private val channel = MethodChannel(messenger, "dev.nativevideo.luma/library")
     private val resolver = activity.contentResolver
@@ -46,6 +46,7 @@ class VideoLibrary(private val activity: Activity, messenger: BinaryMessenger) {
     private val preferences = activity.getSharedPreferences("luma.access", Context.MODE_PRIVATE)
     private val main = Handler(Looper.getMainLooper())
     private val scans = Executors.newSingleThreadExecutor()
+    private val deletion = VideoDeletion(activity, scans)
     // A malformed private movie can stall MediaMetadataRetriever even after
     // the caller times out. Keep the MediaStore cursor independent.
     private val metadata = Executors.newSingleThreadExecutor()
@@ -93,11 +94,15 @@ class VideoLibrary(private val activity: Activity, messenger: BinaryMessenger) {
     }
 
     fun onPermission(requestCode: Int) {
+        deletion.onPermission(requestCode)
         if (requestCode != REQUEST) return
         val result = pending ?: return
         pending = null
         result.success(access())
     }
+
+    fun onDeleteResult(requestCode: Int, resultCode: Int) =
+        deletion.onResult(requestCode, resultCode)
 
     private fun request(result: MethodChannel.Result) {
         if (pending != null) { result.success(access()); return }
@@ -115,6 +120,7 @@ class VideoLibrary(private val activity: Activity, messenger: BinaryMessenger) {
             }
             "access" -> result.success(access())
             "request" -> request(result)
+            "deleteVideos" -> deletion.start(call, result)
             "settings" -> {
                 val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.fromParts("package", activity.packageName, null))
@@ -351,6 +357,7 @@ class VideoLibrary(private val activity: Activity, messenger: BinaryMessenger) {
 
     fun close() {
         closed = true
+        deletion.close()
         operation.incrementAndGet()
         channel.setMethodCallHandler(null)
         main.removeCallbacks(changed)

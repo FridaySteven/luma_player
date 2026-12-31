@@ -109,8 +109,11 @@ Future<VideoAction?> videoTools(
         if (watch != null)
           option(VideoAction.forget, s.resetProgress, LucideIcons.history),
         option(VideoAction.details, s.videoInfo, LucideIcons.info),
-        if (item.imported)
-          option(VideoAction.remove, s.removeCopy, LucideIcons.trash2),
+        option(
+          VideoAction.remove,
+          item.imported ? s.removeCopy : s.deleteVideo,
+          LucideIcons.trash2,
+        ),
       ],
     );
   });

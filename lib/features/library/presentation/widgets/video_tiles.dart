@@ -8,6 +8,7 @@ import '../../../../app/localization/strings.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/media/app_image_source.dart';
 import '../../../../core/time_label.dart';
+import '../../../../core/widgets/app_checkbox.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/luma_controls.dart';
@@ -74,12 +75,16 @@ final class ContinueCard extends StatelessWidget {
     required this.library,
     required this.point,
     required this.onTap,
+    this.onLongPress,
+    this.selected,
     super.key,
   });
   final LocalVideo video;
   final WatchPoint point;
   final VideoLibrary library;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+  final bool? selected;
 
   @override
   Widget build(BuildContext context) {
@@ -88,9 +93,11 @@ final class ContinueCard extends StatelessWidget {
     final label = context.strings.continueWatching;
     return Semantics(
       button: true,
+      selected: selected,
       label: '$label, ${video.title}, $elapsed / $total',
       excludeSemantics: true,
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Material(
         borderRadius: BorderRadius.circular(21),
         color: AppColors.panel,
@@ -204,15 +211,21 @@ final class ContinueCard extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 10),
-                            const CircleAvatar(
-                              radius: 23,
-                              backgroundColor: AppColors.primary,
-                              child: Icon(
-                                Icons.play_arrow_rounded,
-                                size: 33,
-                                color: AppColors.ink,
+                            if (selected case final checked?)
+                              AppCheckbox(
+                                value: checked,
+                                onChanged: (_) => onTap(),
+                              )
+                            else
+                              const CircleAvatar(
+                                radius: 23,
+                                backgroundColor: AppColors.primary,
+                                child: Icon(
+                                  Icons.play_arrow_rounded,
+                                  size: 33,
+                                  color: AppColors.ink,
+                                ),
                               ),
-                            ),
                           ],
                         ),
                         const SizedBox(height: 14),
@@ -222,7 +235,7 @@ final class ContinueCard extends StatelessWidget {
                   ),
                   Material(
                     color: Colors.transparent,
-                    child: InkWell(onTap: onTap),
+                    child: InkWell(onTap: onTap, onLongPress: onLongPress),
                   ),
                 ],
               ),
@@ -258,6 +271,8 @@ final class VideoTile extends StatelessWidget {
     required this.grid,
     required this.onTap,
     required this.onMore,
+    this.onLongPress,
+    this.selected,
     super.key,
   });
 
@@ -267,6 +282,8 @@ final class VideoTile extends StatelessWidget {
   final bool grid;
   final VoidCallback onTap;
   final VoidCallback onMore;
+  final VoidCallback? onLongPress;
+  final bool? selected;
 
   @override
   Widget build(BuildContext context) {
@@ -397,14 +414,22 @@ final class VideoTile extends StatelessWidget {
         ),
       ],
     );
-    final menu = ActionIcon(
-      LucideIcons.ellipsisVertical,
-      context.strings.videoOptions,
-      onMore,
-      color: AppColors.secondaryText,
-      size: 19,
-      key: ValueKey('options-${video.id}'),
-    );
+    final menu = selected != null
+        ? ExcludeSemantics(
+            child: AppCheckbox(
+              key: ValueKey('select-${video.id}'),
+              value: selected!,
+              onChanged: (_) => onTap(),
+            ),
+          )
+        : ActionIcon(
+            LucideIcons.ellipsisVertical,
+            context.strings.videoOptions,
+            onMore,
+            color: AppColors.secondaryText,
+            size: 19,
+            key: ValueKey('options-${video.id}'),
+          );
     final body = grid
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -449,6 +474,7 @@ final class VideoTile extends StatelessWidget {
         container: true,
         explicitChildNodes: true,
         button: true,
+        selected: selected,
         label: [
           video.title,
           if (video.imported) context.strings.inLuma,
@@ -458,12 +484,12 @@ final class VideoTile extends StatelessWidget {
           time,
         ].join(', '),
         onTap: onTap,
-        onLongPress: onMore,
+        onLongPress: onLongPress,
         child: InkWell(
           excludeFromSemantics: true,
           borderRadius: BorderRadius.circular(13),
           onTap: onTap,
-          onLongPress: onMore,
+          onLongPress: onLongPress,
           child: body,
         ),
       ),
