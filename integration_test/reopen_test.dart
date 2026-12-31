@@ -105,6 +105,7 @@ void main() {
         await j.tap(find.byType(ContinueCard), scroll: true);
         await j.playing(title);
         expect(j.player.resumedAt, closeTo(savedMs, 500));
+        expect(j.key('player-feedback'), findsNothing);
         expect(
           j.player.frame.position.inMilliseconds,
           inInclusiveRange(savedMs - 600, savedMs + 2550),

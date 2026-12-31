@@ -159,7 +159,7 @@ void main() {
       final p = session(feed: feed);
       addTearDown(p.dispose);
       await p.start();
-      feed.report(12000);
+      feed.report(0, phase: FeedPhase.preparing, withFrame: false);
       final jumps = <int>[];
       final drags = <int>[];
       final levels = LevelController();
@@ -204,6 +204,10 @@ void main() {
       );
       await t.pumpAndSettle();
       final center = find.byKey(const Key('center-play'));
+      expect(center, findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      feed.report(12000);
+      await t.pump();
       final material = find
           .ancestor(of: center, matching: find.byType(Material))
           .first;
@@ -225,7 +229,7 @@ void main() {
       feed.report(12010, phase: FeedPhase.buffering);
       await t.pump(const Duration(milliseconds: 85));
       expect(center.hitTestable(), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
       await t.tap(center);
       await t.pump();
       expect(p.intended, isFalse);
@@ -557,6 +561,13 @@ void main() {
         expect(key('flag-A'), findsOneWidget);
         expect(key('flag-B'), findsNothing);
         expect(key('clear-mark').hitTestable(), findsOneWidget);
+        expect(
+          t.getCenter(key('clear-mark')).dx,
+          closeTo(
+            (window.size.width + window.safe.left - window.safe.right) / 2,
+            1,
+          ),
+        );
         expect(p.intended, isTrue);
         feed.report(21500);
         await t.pump();

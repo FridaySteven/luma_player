@@ -12,18 +12,16 @@ final class LevelIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: SafeArea(
-      minimum: const EdgeInsets.symmetric(horizontal: 16),
-      child: Align(
-        alignment: const Alignment(0, -.45),
-        child: ValueListenableBuilder<LevelFeedback?>(
-          valueListenable: controller,
-          builder: (context, feedback, _) => AnimatedSwitcher(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 130),
-            child: feedback == null ? null : _pill(context, feedback),
-          ),
+    child: Align(
+      alignment: Alignment.topCenter,
+      heightFactor: 1,
+      child: ValueListenableBuilder<LevelFeedback?>(
+        valueListenable: controller,
+        builder: (context, feedback, _) => AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 130),
+          child: feedback == null ? null : _pill(context, feedback),
         ),
       ),
     ),

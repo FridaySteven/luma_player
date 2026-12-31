@@ -6,9 +6,9 @@ Luma is a local video player for Android and iOS. Open the app to browse your li
 
 ## Download for Android
 
-[**Download Luma 1.0.8 APK**](https://github.com/FridaySteven/luma_player/releases/download/v1.0.8/Luma-1.0.8-release.apk) · [Release notes](https://github.com/FridaySteven/luma_player/releases/tag/v1.0.8) · [SHA-256](releases/Luma-1.0.8-release.apk.sha256)
+[**Download Luma 1.0.9 APK**](https://github.com/FridaySteven/luma_player/releases/download/v1.0.9/Luma-1.0.9-release.apk) · [Release notes](https://github.com/FridaySteven/luma_player/releases/tag/v1.0.9) · [SHA-256](releases/Luma-1.0.9-release.apk.sha256)
 
-The signed APK supports Android 7.0 (API 24) and later on ARM64, ARMv7 and x86-64. Install the [signed APK](releases/Luma-1.0.8-release.apk) over your earlier Luma installation, including 1.0.8-diagnostic, to keep your watch history and settings. See [release verification](docs/verification.md#android-108).
+The signed APK supports Android 7.0 (API 24) and later on ARM64, ARMv7 and x86-64. Install the [signed APK](releases/Luma-1.0.9-release.apk) over your earlier Luma installation, including the 1.0.8 diagnostic build, to keep your watch history and settings. See [release verification](docs/verification.md#android-109).
 
 <img src="docs/screens/android-list.png" alt="Luma video library on Android" width="235"> <img src="docs/screens/iphone-grid.png" alt="Luma video grid on iPhone" width="235"> <img src="docs/screens/iphone-player.png" alt="Video player controls on iPhone" width="235">
 
@@ -30,7 +30,7 @@ The signed APK supports Android 7.0 (API 24) and later on ARM64, ARMv7 and x86-6
 | Show or hide controls | Tap the picture. Controls fade after three seconds during playback. They stay visible while you are placing a second loop mark. |
 | Play, pause or restart | Tap the center button or the matching button below the timeline. |
 | Jump by five seconds | Double-tap the left half to go back or the right half to go forward. Each additional quick tap on the same side adds five seconds. |
-| Seek by dragging | Swipe horizontally on the picture. A full swipe covers up to two minutes. Drag or tap the timeline for the whole video. A preview appears when supported. |
+| Seek by dragging | Swipe horizontally on the picture. A full swipe covers up to two minutes. Drag or tap the timeline for the whole video. The target time and preview appear at the top center. Until a matching picture is available, Luma shows the time alone. Release to seek. |
 | Enter a time | Tap the time display or open **⋯ → Go to time**. Tap a field once to replace its value or again to position the cursor. Seconds accept up to three decimal places. |
 | Change speed temporarily | Hold either side for 2×. Slide left for 0.25×, then 0.1×, or right for 3×, then 4×. Release to restore the previous speed and play or pause state. |
 | Lock a speed | While holding, slide down and release. The bottom-right padlock shows the active rate. Hold and slide down again to unlock. Pausing, leaving playback or changing videos clears the lock. |
@@ -53,7 +53,7 @@ The signed APK supports Android 7.0 (API 24) and later on ARM64, ARMv7 and x86-6
 | Move or clear a mark | Tap the same letter again to move a single mark. Tap the **×** by a pending mark or **A–B ×** beside the speed to clear a loop. Changing videos also clears it. Your saved mode returns when you clear A–B or switch videos. |
 | Fine-tune the interval | Tap **⋯ → A–B repeat**. The editor picks up an existing mark. Adjust the slider or enter precise times. |
 
-While a video opens, Luma can reuse its library cover until the first frame arrives. For a partially watched video, Luma checks where the first frame landed before reporting a successful resume. If the player starts at zero, Luma keeps the bookmark until you catch up, seek elsewhere or choose **Play from start**.
+While a video opens, Luma can reuse its library cover until the first frame arrives. Opening, seeking and buffering leave the center clear of loading indicators. A partially watched video resumes silently. If the player starts at zero, Luma warns you and keeps the bookmark until you catch up, seek elsewhere or choose **Play from start**.
 
 On Android, the player can reconstruct a missing seek table in supported local fragmented MP4 and Matroska files. It reads timestamps and keyframe locations without modifying the video. If it cannot find safe seek points, playback can continue linearly with seeking and A–B disabled.
 
@@ -65,12 +65,12 @@ The timeline and A–B controls use the media clock. Actual seek precision depen
 
 Keep the two sibling folders `luma_player` and `flutter_native_video_player` together. The app resolves the core plugin and its optional local compatibility adapter by relative path. Use FVM with Flutter **3.44.9**, Java 17 for Android and Xcode with Swift Package Manager for the iOS simulator. The Android minimum is API 24 and the iOS minimum is 15.0.
 
-Clone both repositories into the same parent directory. To reproduce Luma 1.0.8, use the [matching player revision](https://github.com/FridaySteven/flutter_native_video_player/tree/12d9b4d86c73097291e4fc959d390c544a183179) and the app release tag.
+Clone both repositories into the same parent directory. To reproduce Luma 1.0.9, use the [matching player revision](https://github.com/FridaySteven/flutter_native_video_player/tree/c5e21fef0591244bbca333dd65a4254c9d0d5262) and the app release tag.
 
 ```sh
 git clone https://github.com/FridaySteven/flutter_native_video_player.git
-git -C flutter_native_video_player checkout --detach 12d9b4d86c73097291e4fc959d390c544a183179
-git clone --branch v1.0.8 https://github.com/FridaySteven/luma_player.git
+git -C flutter_native_video_player checkout --detach c5e21fef0591244bbca333dd65a4254c9d0d5262
+git clone --branch v1.0.9 https://github.com/FridaySteven/luma_player.git
 cd luma_player
 fvm install
 ```
@@ -97,13 +97,13 @@ The app identifier is `dev.nativevideo.luma`. The local debug builds have no dis
 
 ### Release details
 
-The Android 1.0.8 APK uses version code 10 and compressed native libraries. Playback diagnostics are included in regular builds. The command below builds an unsigned APK. Signing keys are kept outside the repository.
+The Android 1.0.9 APK uses version code 11 and compressed native libraries. Playback diagnostics are included in regular builds. The command below builds an unsigned APK. Signing keys are kept outside the repository.
 
 ```sh
 fvm flutter build apk --release --target lib/main.dart --dart-define-from-file=config/app.json
 ```
 
-The compatibility adapter uses [FFmpegKit for Flutter 2.5.2](https://pub.dev/packages/ffmpeg_kit_flutter_new_full/versions/2.5.2) and [FFmpeg](https://ffmpeg.org/). See the [adapter source](https://github.com/FridaySteven/flutter_native_video_player/tree/12d9b4d86c73097291e4fc959d390c544a183179/packages/feed_video_compat), [FFmpegKit source](https://github.com/sk3llo/ffmpeg_kit_flutter/tree/full) and [third-party notices](licenses).
+The compatibility adapter uses [FFmpegKit for Flutter 2.5.2](https://pub.dev/packages/ffmpeg_kit_flutter_new_full/versions/2.5.2) and [FFmpeg](https://ffmpeg.org/). See the [adapter source](https://github.com/FridaySteven/flutter_native_video_player/tree/c5e21fef0591244bbca333dd65a4254c9d0d5262/packages/feed_video_compat), [FFmpegKit source](https://github.com/sk3llo/ffmpeg_kit_flutter/tree/full) and [third-party notices](licenses).
 
 ### Local debug builds
 
@@ -122,7 +122,7 @@ Luma uses the local native player package, with Kotlin and Media3 on Android and
 
 For a video such as MKV, MXF or RealMedia from another Android app, select **Open with → Luma**. Luma reads the granted video, preferring a directly accessible MediaStore file and otherwise using a private temporary copy. It does not request access to the whole gallery for that action. Luma releases a temporary document when you leave playback. If the app is killed, it reclaims that document on the next launch. To keep an independent import, use **Add → Files**. On iOS, choose the MKV in Files through Luma’s importer.
 
-Movie mode uses one native player. After a native playback failure, Luma can correct mislabeled tracks, index a compatible Matroska file, or provide short sections of audio or video as needed. Original files stay unchanged. See the [playback limits](https://github.com/FridaySteven/flutter_native_video_player/blob/12d9b4d86c73097291e4fc959d390c544a183179/packages/feed_video_compat/README.md#on-demand-local-playback).
+Movie mode uses one native player. After a native playback failure, Luma can correct mislabeled tracks, index a compatible Matroska file, or provide short sections of audio or video as needed. Original files stay unchanged. See the [playback limits](https://github.com/FridaySteven/flutter_native_video_player/blob/c5e21fef0591244bbca333dd65a4254c9d0d5262/packages/feed_video_compat/README.md#on-demand-local-playback).
 
 * **Repackaged video** keeps the compressed picture. Luma can repair certain MP4 labels or expose eligible MKV files as a seekable video without writing a complete copy.
 * **Compatible audio** keeps the original video and supplies a replacement soundtrack while you watch.

@@ -27,6 +27,7 @@ final class PlayerChrome extends StatelessWidget {
     required this.zoom,
     required this.resetZoom,
     required this.quality,
+    this.feedback,
     super.key,
   });
 
@@ -38,6 +39,7 @@ final class PlayerChrome extends StatelessWidget {
   final int? scrubTarget;
   final double zoom;
   final String? quality;
+  final Widget? feedback;
 
   Widget _lockButton(BuildContext context) => ActionIcon(
     LucideIcons.lockKeyhole,
@@ -143,23 +145,8 @@ final class PlayerChrome extends StatelessWidget {
     final low = viewport.height < 475;
     return Align(
       alignment: low ? const Alignment(0, -.14) : Alignment.center,
-      // An existing frame can briefly buffer when playback resumes. Keep
-      // the same tap target mounted through the transition.
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          _toggle(context, center: true, compact: low),
-          if (player.loading && player.intended)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CircularProgressIndicator(
-                  semanticsLabel: context.strings.preparing,
-                  strokeWidth: 2.5,
-                ),
-              ),
-            ),
-        ],
-      ),
+      // Keep the same tap target mounted while an existing frame buffers.
+      child: _toggle(context, center: true, compact: low),
     );
   }
 
@@ -483,54 +470,56 @@ final class PlayerChrome extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Align(
-                    alignment: Alignment.topCenter,
-                    child: _topBar(context, low, low && safeWidth < 348),
+                  Column(
+                    children: [
+                      _topBar(context, low, low && safeWidth < 348),
+                      if (scrubTarget == null &&
+                          (zoom > 1.005 ||
+                              player.deadline != null ||
+                              player.section != null ||
+                              player.pendingMark != null))
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              if (zoom > 1.005)
+                                _ToolChip(
+                                  LucideIcons.zoomOut,
+                                  '${zoom.toStringAsFixed(1)}×',
+                                  s.resetZoom,
+                                  resetZoom,
+                                ),
+                              if (player.deadline != null)
+                                _ToolChip(
+                                  LucideIcons.moon,
+                                  timeLabel(player.secondsLeft * 1000),
+                                  s.sleep,
+                                  () => onTool(PlayerTool.sleep),
+                                ),
+                              if (player.pendingMark case final mark?)
+                                _ToolChip(
+                                  LucideIcons.x,
+                                  '${mark.point.name.toUpperCase()} ${timeLabel(mark.ms, tenths: true)}',
+                                  s.abRemove,
+                                  () => onMark(null),
+                                  key: const Key('clear-mark'),
+                                ),
+                              if (player.section != null)
+                                _ToolChip(
+                                  LucideIcons.repeat,
+                                  'A–B',
+                                  s.abRepeat,
+                                  () => onTool(PlayerTool.section),
+                                ),
+                            ],
+                          ),
+                        ),
+                      if (feedback case final badge?) Flexible(child: badge),
+                    ],
                   ),
-                  if (zoom > 1.005 ||
-                      player.deadline != null ||
-                      player.section != null ||
-                      player.pendingMark != null)
-                    Positioned(
-                      top: low ? 48 : 68,
-                      left: 16,
-                      right: 16,
-                      child: Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          if (zoom > 1.005)
-                            _ToolChip(
-                              LucideIcons.zoomOut,
-                              '${zoom.toStringAsFixed(1)}×',
-                              s.resetZoom,
-                              resetZoom,
-                            ),
-                          if (player.deadline != null)
-                            _ToolChip(
-                              LucideIcons.moon,
-                              timeLabel(player.secondsLeft * 1000),
-                              s.sleep,
-                              () => onTool(PlayerTool.sleep),
-                            ),
-                          if (player.pendingMark case final mark?)
-                            _ToolChip(
-                              LucideIcons.x,
-                              '${mark.point.name.toUpperCase()} ${timeLabel(mark.ms, tenths: true)}',
-                              s.abRemove,
-                              () => onMark(null),
-                              key: const Key('clear-mark'),
-                            ),
-                          if (player.section != null)
-                            _ToolChip(
-                              LucideIcons.repeat,
-                              'A–B',
-                              s.abRepeat,
-                              () => onTool(PlayerTool.section),
-                            ),
-                        ],
-                      ),
-                    ),
                   _bottomBar(context, low, landscape, safeWidth),
                 ],
               ),

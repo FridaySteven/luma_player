@@ -20,6 +20,20 @@ void main() {
       await j.paused();
       await j.show();
       final center = j.key('center-play');
+      void expectTopCenter(Finder badge) {
+        final plane = tester.renderObject<RenderBox>(j.key('gesture-plane'));
+        final location = plane.globalToLocal(tester.getCenter(badge));
+        final insets = MediaQuery.paddingOf(
+          tester.element(j.key('gesture-plane')),
+        );
+        expect(
+          location.dx,
+          closeTo((plane.size.width + insets.left - insets.right) / 2, 1),
+        );
+        expect(location.dy, lessThan(plane.size.height / 2));
+        expect(location.dy, greaterThan(insets.top));
+      }
+
       await tester.tap(center);
       await tester.pump();
       expect(p.intended, isTrue, reason: 'First center tap acts immediately');
@@ -58,18 +72,30 @@ void main() {
         }
         await j.at(side > .5 ? 32000 : 12000);
         expect(find.text(side > .5 ? '+20 s' : '−20 s'), findsOneWidget);
+        expectTopCenter(j.key('player-feedback'));
         await j.wait(370);
       }
       expect(p.intended, isFalse);
       // The return drag starts directly on the center play control.
       final from = j.point(.25, .5);
       final to = j.point(.5, .5);
-      await tester.timedDragFrom(
-        from,
-        to - from,
-        const Duration(milliseconds: 380),
+      final scrub = await tester.startGesture(from);
+      await scrub.moveTo(Offset.lerp(from, to, .5)!);
+      await tester.pump(const Duration(milliseconds: 55));
+      await scrub.moveTo(to);
+      await j.until(
+        () =>
+            j.hit(j.key('seek-rail')) &&
+            j.key('seek-feedback').evaluate().isNotEmpty,
+        'seek feedback',
       );
+      expectTopCenter(j.key('seek-feedback'));
+      expect(j.key('center-play'), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(p.frame.position.inMilliseconds, closeTo(12000, 400));
+      await scrub.up();
       await j.at(21500, tolerance: 1000);
+      expect(j.key('seek-feedback'), findsNothing);
       await tester.timedDragFrom(
         to,
         from - to,

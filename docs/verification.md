@@ -2,9 +2,19 @@
 
 [Open the screen gallery and filterable results](index.html) · [Movie measurements](movie-playback.csv) · [Earlier feed measurements](playback.csv) · [Repeat the checks](testing.md)
 
+## Android 1.0.9
+
+[Download the signed APK](../releases/Luma-1.0.9-release.apk) or verify it with the [SHA-256 checksum](../releases/Luma-1.0.9-release.apk.sha256). Build 11 uses the [matching player revision](https://github.com/FridaySteven/flutter_native_video_player/commit/c5e21fef0591244bbca333dd65a4254c9d0d5262). The APK passed v2 and v3 signature verification, ZIP integrity checks, and 16 KiB alignment checks for the APK and its 64-bit libraries. It uses the same certificate and permissions as 1.0.8.
+
+Both ARM64 emulators upgraded from the signed 1.0.8 build without losing the app identity or video permission. The installed APK matched the signed file on both emulators. Tests used generated media and original-resolution playback.
+
+- Android 11 (API 30) reopened a 720p HEVC/AAC recording at its saved position of 01:09.112. The first frame matched the bookmark, the player rebuilt 104 seek points and a swipe displayed a new frame. **Copy report** confirmed the installed version as `1.0.9+11`.
+- Android 16 (API 36, 16 KiB pages) showed matching previews during a portrait swipe on a fragmented MP4 and a landscape timeline drag on a Matroska file. The preview and the resulting picture showed the same embedded video timestamps, 00:18.033 and 00:20.700 respectively. The temporary 2× speed strip stayed at the bottom right.
+- On the Android 11 emulator, the system AVC decoder timed out during an extended pause on a separate generated MP4. Luma reopened the original stream and completed the seek. The Android 16 MP4 run completed without a decoder error. Emulator behavior may differ from phone hardware.
+
 ## Android 1.0.8
 
-The signed [universal APK](../releases/Luma-1.0.8-release.apk) uses version code 10 and [this player revision](https://github.com/FridaySteven/flutter_native_video_player/commit/12d9b4d86c73097291e4fc959d390c544a183179). The APK passed v2 and v3 signature checks, ZIP integrity checks and 16 KiB alignment checks for the APK and 64-bit libraries. The [SHA-256 checksum](../releases/Luma-1.0.8-release.apk.sha256) identifies the tested file.
+The signed [universal APK](https://github.com/FridaySteven/luma_player/releases/download/v1.0.8/Luma-1.0.8-release.apk) uses version code 10 and [this player revision](https://github.com/FridaySteven/flutter_native_video_player/commit/12d9b4d86c73097291e4fc959d390c544a183179). The APK passed v2 and v3 signature checks, ZIP integrity checks and 16 KiB alignment checks for the APK and 64-bit libraries. The [SHA-256 checksum](https://github.com/FridaySteven/luma_player/releases/download/v1.0.8/Luma-1.0.8-release.apk.sha256) identifies the tested file.
 
 Both in-place upgrades retained the app identity, video permission and bookmark. The installed APK matched the signed build byte for byte.
 

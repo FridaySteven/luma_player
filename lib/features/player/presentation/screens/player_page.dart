@@ -29,6 +29,7 @@ import '../widgets/playback_diagnostics_sheet.dart';
 import '../widgets/playback_times.dart';
 import '../widgets/player_chrome.dart';
 import '../widgets/player_tools.dart';
+import '../widgets/seek_feedback.dart';
 import '../widgets/time_entry.dart';
 import '../widgets/video_gestures.dart';
 
@@ -49,7 +50,7 @@ final class _PlayerPageState extends State<PlayerPage> {
   late final LocalVideoCompatibility _compatibility;
   late OrientationHostState _host;
   FeedPlayerController get feed => player.feed;
-  Timer? _hideTimer, _noteTimer, _previewTimer;
+  Timer? _hideTimer, _noteTimer;
   bool _visible = true;
   bool _locked = false;
   bool _fill = false;
@@ -60,9 +61,8 @@ final class _PlayerPageState extends State<PlayerPage> {
   bool _lastPip = false;
   int _lastEntry = -1;
   int _announced = -1;
-  int _previewId = 0;
   int? _target;
-  Uint8List? _preview;
+  int _scrubStart = 0;
   String? _note;
   int _noteSide = 0;
   int _jumpMs = 0;
@@ -130,7 +130,6 @@ final class _PlayerPageState extends State<PlayerPage> {
     _levels.release();
     _hideTimer?.cancel();
     _noteTimer?.cancel();
-    _previewTimer?.cancel();
     unawaited(_stayAwake(false));
     unawaited(_systemBars(false));
     final host = _host;
@@ -167,15 +166,13 @@ final class _PlayerPageState extends State<PlayerPage> {
     if (!player.foreground || pip || player.failed || player.stopped) {
       player.cancelMarkRead();
       _levels.release();
+      _target = null;
     }
     unawaited(_stayAwake(player.foreground && player.intended && !pip));
     if (_lastEntry != player.generation) {
       _lastEntry = player.generation;
       _levels.cancel();
       _target = null;
-      _preview = null;
-      _previewId++;
-      _previewTimer?.cancel();
       _transform = const ViewTransform();
       _note = null;
       _visible = true;
@@ -190,9 +187,7 @@ final class _PlayerPageState extends State<PlayerPage> {
     }
     if (player.ready && _announced != player.generation) {
       _announced = player.generation;
-      if (player.resumedAt > 0) {
-        _message(context.strings.resumed(watchTimeLabel(player.resumedAt)));
-      } else if (player.missedResume > 0) {
+      if (player.missedResume > 0) {
         _message(
           context.strings.resumeUnavailable(
             watchTimeLabel(player.missedResume),
@@ -268,6 +263,7 @@ final class _PlayerPageState extends State<PlayerPage> {
     _levels.cancel();
     _hideTimer?.cancel();
     setState(() {
+      _target = null;
       _locked = !_locked;
       _visible = true;
     });
@@ -317,39 +313,22 @@ final class _PlayerPageState extends State<PlayerPage> {
   }
 
   void _scrub(int? value, bool commit) {
-    if (_locked) return;
+    if (_locked || _leaving) return;
     _hideTimer?.cancel();
     if (commit || value == null || !player.canSeek) {
       final seekValue = value ?? _target;
-      _previewId++;
-      _previewTimer?.cancel();
-      setState(() {
-        _target = null;
-        _preview = null;
-      });
+      setState(() => _target = null);
       if (commit && seekValue != null) player.seek(seekValue);
       _rearm();
       return;
     }
-    _levels.cancel();
+    if (_target == null) {
+      _scrubStart = player.positionMs;
+      _levels.cancel();
+      _noteTimer?.cancel();
+      _note = null;
+    }
     setState(() => _target = value);
-    if (_previewTimer?.isActive == true) return;
-    _previewTimer = Timer(const Duration(milliseconds: 125), () async {
-      final target = _target;
-      if (!mounted || target == null) return;
-      final ticket = ++_previewId;
-      final bytes = await feed.thumbnailAt(
-        Duration(milliseconds: target),
-        maxSize: 320,
-      );
-      if (mounted &&
-          !_leaving &&
-          ticket == _previewId &&
-          _target != null &&
-          bytes != null) {
-        setState(() => _preview = bytes);
-      }
-    });
   }
 
   Future<void> _mark(SectionPoint? point) async {
@@ -600,63 +579,48 @@ final class _PlayerPageState extends State<PlayerPage> {
     ),
   );
 
-  Widget _feedback(Size size) {
-    final target = _target;
-    final low = size.height < 450;
-    final note = _note;
-    if (target != null) {
-      final diff = target - player.positionMs;
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_preview case final data? when !low)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: AppImage(
-                    source: AppImageSource.memory(data),
-                    width: 154,
-                    height: 86,
-                    fallback: const SizedBox.shrink(),
-                    loading: const SizedBox.shrink(),
-                  ),
-                ),
-              ),
-            _FeedbackPill(
-              '${timeLabel(target)}    ${diff < 0 ? '−' : '+'}${timeLabel(diff.abs())}',
-            ),
-          ],
-        ),
+  Widget _feedback() {
+    if (_target case final target?) {
+      return SeekFeedback(
+        key: ValueKey(player.generation),
+        feed: feed,
+        targetMs: target,
+        startMs: _scrubStart,
       );
     }
-    if (player.loading &&
-        !player.failed &&
-        (!player.ready || !_visible || _locked || size.height < 270)) {
+    if (_note case final note?) {
+      return _FeedbackPill(
+        note,
+        icon: _noteSide == 0
+            ? null
+            : _noteSide < 0
+            ? LucideIcons.rewind
+            : LucideIcons.fastForward,
+      );
+    }
+    if (player.loading && !player.ready && !player.failed) {
       return ValueListenableBuilder<FeedPreparation?>(
         valueListenable: feed.preparation,
-        builder: (context, value, _) =>
-            _Preparation(value, compact: size.height < 310),
+        builder: (context, task, _) {
+          // Opening and buffering are silent. A longer conversion can still
+          // report its progress without covering the center of the picture.
+          final s = context.strings;
+          final status = switch (task?.stage) {
+            FeedPreparationStage.repackaging => s.repackMovie,
+            FeedPreparationStage.convertingAudio => s.repairSound,
+            FeedPreparationStage.convertingVideo => s.prepareMovieCopy,
+            FeedPreparationStage.inspecting || null => null,
+          };
+          if (status == null) return const SizedBox.shrink();
+          final fraction = task?.fraction;
+          return _FeedbackPill(
+            fraction == null ? status : '$status  ${(fraction * 100).floor()}%',
+            key: const Key('preparing-movie'),
+          );
+        },
       );
     }
-    if (note == null) return const SizedBox.shrink();
-    return Align(
-      alignment: _noteSide == 0
-          ? Alignment(0, low ? -.53 : -.36)
-          : Alignment(.68 * _noteSide, 0),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: _FeedbackPill(
-          note,
-          icon: _noteSide == 0
-              ? null
-              : _noteSide < 0
-              ? LucideIcons.rewind
-              : LucideIcons.fastForward,
-        ),
-      ),
-    );
+    return LevelIndicator(_levels);
   }
 
   Widget _lockedControls(BuildContext context) => SafeArea(
@@ -715,7 +679,15 @@ final class _PlayerPageState extends State<PlayerPage> {
                       aspect,
                       _fill && !pip,
                     );
+                    final withToolbar = controls && !_locked;
+                    final feedback = IgnorePointer(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
+                        child: _feedback(),
+                      ),
+                    );
                     final chrome = PlayerChrome(
+                      feedback: withToolbar ? feedback : null,
                       player: player,
                       onBack: () => context.router.maybePop(),
                       onMenu: () => _tools(),
@@ -789,7 +761,14 @@ final class _PlayerPageState extends State<PlayerPage> {
                               onDiagnostics: () =>
                                   _tools(PlayerTool.diagnostics),
                             ),
-                          IgnorePointer(child: _feedback(viewport)),
+                          if (!withToolbar && !player.holding)
+                            SafeArea(
+                              minimum: const EdgeInsets.only(top: 6),
+                              child: Align(
+                                alignment: Alignment.topCenter,
+                                child: feedback,
+                              ),
+                            ),
                           if (player.holding || player.speedLocked)
                             IgnorePointer(
                               child: HoldSpeedBadge(
@@ -799,7 +778,6 @@ final class _PlayerPageState extends State<PlayerPage> {
                                 controls: controls && !_locked,
                               ),
                             ),
-                          LevelIndicator(_levels),
                         ],
                       ],
                     );
@@ -811,99 +789,15 @@ final class _PlayerPageState extends State<PlayerPage> {
   }
 }
 
-final class _Preparation extends StatelessWidget {
-  const _Preparation(this.task, {required this.compact});
-
-  final FeedPreparation? task;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = context.strings;
-    final status = switch (task?.stage) {
-      FeedPreparationStage.inspecting => s.checkMovie,
-      FeedPreparationStage.repackaging => s.repackMovie,
-      FeedPreparationStage.convertingAudio => s.repairSound,
-      FeedPreparationStage.convertingVideo => s.prepareMovieCopy,
-      null => s.preparing,
-    };
-    final progress = task?.fraction;
-    if (task == null || compact) {
-      return Center(
-        child: SizedBox.square(
-          dimension: 32,
-          child: CircularProgressIndicator(
-            value: progress,
-            semanticsLabel: status,
-            strokeWidth: 2.6,
-          ),
-        ),
-      );
-    }
-    return Align(
-      alignment: const Alignment(0, -.14),
-      child: Container(
-        key: const Key('preparing-movie'),
-        margin: const EdgeInsets.symmetric(horizontal: 24),
-        constraints: const BoxConstraints(maxWidth: 310),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        decoration: BoxDecoration(
-          color: const Color(0xEF171B20),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    status,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                if (progress != null) ...[
-                  const SizedBox(width: 10),
-                  Text(
-                    '${(progress * 100).floor()}%',
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 12),
-            LinearProgressIndicator(
-              value: progress,
-              minHeight: 4,
-              borderRadius: BorderRadius.circular(3),
-              color: AppColors.primary,
-              backgroundColor: Colors.white12,
-              semanticsLabel: status,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 final class _FeedbackPill extends StatelessWidget {
-  const _FeedbackPill(this.label, {this.icon});
+  const _FeedbackPill(this.label, {this.icon, super.key});
   final String label;
   final IconData? icon;
   @override
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
     child: Container(
+      key: const Key('player-feedback'),
       decoration: BoxDecoration(
         color: const Color(0xD323272E),
         borderRadius: BorderRadius.circular(22),
